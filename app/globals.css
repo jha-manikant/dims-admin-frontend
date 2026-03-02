@@ -150,6 +150,37 @@ body {
 
 }
 
+/* Scrollbar styles */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, #2FC1AF 50%, transparent);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, #2FC1AF 80%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, #2FC1AF 50%, transparent) transparent;
+}
+
+/* Target the two main scrollable containers for ultra-thin scrollbars */
+aside::-webkit-scrollbar,
+main::-webkit-scrollbar {
+  width: 2px;
+  height: 2px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

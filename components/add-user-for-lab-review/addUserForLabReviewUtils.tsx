@@ -1,7 +1,6 @@
 import { Column } from "@/components/common/data-table/types";
-import { HoverDropdownMenu } from "@/components/common/HoverDropdownMenu";
 import IconButton from "@/components/common/IconButton";
-import { EllipsisIcon } from "lucide-react";
+import { PencilIcon, PowerIcon } from "lucide-react";
 
 export const handleAddLabReviewUser = () => {
   return null;
@@ -48,30 +47,22 @@ export const createLabReviewUsersColumns = (
     searchable: false,
     width: "100px",
     minWidth: "100px",
-    render: (value: unknown, row: unknown) => {
+    render: (_value: unknown, row: unknown) => {
       return (
-        <div className="flex items-center justify-end gap-2">
-          <HoverDropdownMenu
-            onAction={(action) => onAction(action, row)}
-            trigger={
-              <IconButton
-                icon={EllipsisIcon}
-                iconSize={16}
-                aria-label="View"
-                className="text-primary"
-              />
-            }
-            menuItems={[
-              {
-                label: "Edit",
-                action: "edit",
-              },
-              {
-                label: "Status (Active/Inactive)",
-                action: "active-inactive",
-                className: "text-[#F7413B]",
-              },
-            ]}
+        <div className="flex items-center gap-2">
+          <IconButton
+            icon={PencilIcon}
+            iconSize={16}
+            aria-label="Edit"
+            className="text-primary"
+            onClick={() => onAction("edit", row)}
+          />
+          <IconButton
+            icon={PowerIcon}
+            iconSize={16}
+            aria-label="Toggle Status"
+            className="text-[#F7413B]"
+            onClick={() => onAction("active-inactive", row)}
           />
         </div>
       );
