@@ -1,24 +1,11 @@
-import { cn } from "@/lib/utils";
 import * as React from "react";
 import { Column, PinDirection } from "./types";
 import { getColumnWidth } from "@/utils/columnWidth";
+import { SkeletonBar } from "./SkeletonBar";
+
+export { SkeletonBar } from "./SkeletonBar";
 
 const SKELETON_ROW_COUNT = 10;
-
-export function SkeletonBar({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        "rounded-md min-h-[14px] w-full overflow-hidden relative",
-        "bg-dark-gray animate-pulse",
-        "table-skeleton-bar",
-        className
-      )}
-    >
-      <div className="absolute inset-0 table-skeleton-shimmer" aria-hidden />
-    </div>
-  );
-}
 
 export interface TableSkeletonProps<T extends Record<string, unknown>> {
   columns: Column<T>[];

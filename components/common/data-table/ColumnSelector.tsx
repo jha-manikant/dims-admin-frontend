@@ -97,7 +97,7 @@ export function ColumnSelector<T extends Record<string, unknown>>({
               variant="outline"
               size="sm"
               onClick={handleShowAll}
-              className="h-8 px-3 text-xs bg-transparent border-none hover:text-secondary hover:bg-light-green"
+              className="h-8 px-3 text-xs bg-transparent border-none hover:text-dims-primary hover:bg-dims-primary/10"
             >
               Show All
             </Button>
@@ -105,7 +105,7 @@ export function ColumnSelector<T extends Record<string, unknown>>({
               variant="outline"
               size="sm"
               onClick={handleReset}
-              className="h-8 px-3 text-xs bg-transparent border-none hover:text-secondary hover:bg-light-green"
+              className="h-8 px-3 text-xs bg-transparent border-none hover:text-dims-primary hover:bg-dims-primary/10"
             >
               Reset
             </Button>
@@ -120,7 +120,7 @@ export function ColumnSelector<T extends Record<string, unknown>>({
             return (
               <div
                 key={column.key}
-                className="flex items-center gap-3 hover:bg-secondary/10 py-2 rounded transition-colors"
+                className="flex items-center gap-3 hover:bg-dims-primary/10 py-2 rounded transition-colors"
               >
                 <IconCheckbox
                   checked={isVisible}

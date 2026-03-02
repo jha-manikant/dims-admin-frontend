@@ -46,7 +46,7 @@ export const IconCheckbox = React.forwardRef<
           className={cn(
             "cursor-pointer appearance-none relative z-0 h-4 w-4 rounded border-2 focus:ring-0 focus:ring-offset-0",
             shouldHighlight
-              ? "bg-secondary border-none"
+              ? "bg-dims-primary border-none"
               : "bg-transparent border-gray",
             className
           )}

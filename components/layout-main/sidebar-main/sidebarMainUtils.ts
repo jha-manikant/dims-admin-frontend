@@ -1,5 +1,5 @@
 import Logo from "@/components/common/logo/Logo";
-import { ISidebarMainMenuItem } from "@/types/sidebarMain";
+import { ISidebarMainMenuItem } from "@/components/layout-main/sidebar-main/sidebarMain";
 import { FlaskConical, Gavel, Users } from "lucide-react";
 
 export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [

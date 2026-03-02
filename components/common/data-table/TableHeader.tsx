@@ -1,11 +1,8 @@
-import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import {
   ArrowDownUp,
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
-  Check,
-  Minus,
   Search,
   X,
 } from "lucide-react";
@@ -20,6 +17,7 @@ import { SkeletonBar } from "./TableSkeleton";
 import { Typography } from "../../ui/typography";
 import FormDateInput from "../form/FormDateInput";
 import { Input } from "../../ui/input";
+import { HeaderCheckbox } from "./HeaderCheckbox";
 
 export function TableHeader<T extends Record<string, unknown>>({
   columns,
@@ -88,59 +86,6 @@ export function TableHeader<T extends Record<string, unknown>>({
     });
     return offsets;
   }, [columns, pinnedState, columnWidths, actionsColumnWidth]);
-
-  function HeaderCheckbox({
-    selectAll,
-    indeterminate,
-    onSelectAll,
-    disabled: checkboxDisabled,
-  }: {
-    selectAll: boolean;
-    indeterminate: boolean;
-    onSelectAll?: (checked: boolean) => void;
-    disabled?: boolean;
-  }) {
-    const ref = React.useRef<HTMLInputElement>(null);
-    React.useEffect(() => {
-      if (ref.current) ref.current.indeterminate = indeterminate;
-    }, [indeterminate]);
-    const isChecked = selectAll;
-    const showIndeterminate = indeterminate && !selectAll;
-    return (
-      <label
-        className={cn(
-          "relative inline-flex items-center justify-center h-5 w-5",
-          checkboxDisabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
-        )}
-      >
-        <Checkbox
-          ref={ref}
-          checked={isChecked}
-          onChange={(e) => !checkboxDisabled && onSelectAll?.(e.target.checked)}
-          disabled={checkboxDisabled}
-          className={cn(
-            "appearance-none h-3.5 w-3.5 rounded border-2 relative z-0 focus:ring-0 focus:ring-offset-0",
-            !checkboxDisabled && "cursor-pointer",
-            isChecked || showIndeterminate
-              ? "bg-secondary border-secondary"
-              : "bg-transparent border-gray"
-          )}
-        />
-        {isChecked && (
-          <Check
-            className="absolute h-3 w-3 text-white pointer-events-none z-10"
-            strokeWidth={3.5}
-          />
-        )}
-        {showIndeterminate && (
-          <Minus
-            className="absolute h-3 w-3 text-white pointer-events-none z-10"
-            strokeWidth={3.5}
-          />
-        )}
-      </label>
-    );
-  }
 
   const handleResizeStart = React.useCallback(
     (
@@ -263,14 +208,14 @@ export function TableHeader<T extends Record<string, unknown>>({
                   >
                     {sortColumn === column.key && sortDirection === "asc" ? (
                       <ArrowUpNarrowWide
-                        className="h-4 w-4 text-secondary"
+                        className="h-4 w-4 text-dims-primary"
                         strokeWidth={2.5}
                         aria-hidden
                       />
                     ) : sortColumn === column.key &&
                       sortDirection === "desc" ? (
                       <ArrowDownWideNarrow
-                        className="h-4 w-4 text-secondary"
+                        className="h-4 w-4 text-dims-primary"
                         strokeWidth={2.5}
                         aria-hidden
                       />
@@ -402,7 +347,7 @@ export function TableHeader<T extends Record<string, unknown>>({
                           } search`}
                         >
                           <X
-                            className="h-3 w-3 text-secondary transition-colors  hover:text-primary"
+                            className="h-3 w-3 text-secondary transition-colors hover:text-primary"
                             strokeWidth={2.5}
                           />
                         </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { sidebarMainMenuItems } from "@/helpers/sidebarMainHelper";
+import { sidebarMainMenuItems } from "@/components/layout-main/sidebar-main/sidebarMainUtils";
 import { usePathname } from "next/navigation";
 import SidebarMainMenuItem from "./SidebarMainMenuItem";
 
