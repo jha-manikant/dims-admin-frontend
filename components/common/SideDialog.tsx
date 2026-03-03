@@ -47,6 +47,7 @@ export function SlideDialog({
           width,
           isOpen ? "translate-x-0" : "translate-x-full"
         )}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header — 56px fixed */}
         <div className="flex-none flex items-center justify-between px-6 h-14 border-b">

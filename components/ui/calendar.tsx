@@ -3,7 +3,6 @@
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Typography } from "@/components/ui/typography";
 
 export interface CalendarProps {
   value?: Date;
@@ -113,57 +112,53 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
         ref={ref}
         data-date-picker-calendar="true"
         className={cn(
-          "w-full bg-white rounded-xl border border-darkGray shadow-lg p-6",
+          "w-full bg-white rounded-xl border border-gray-200 shadow-lg p-3",
           className
         )}
       >
-        <div className="flex items-center justify-between mb-4">
+        {/* Month navigation header */}
+        <div className="flex items-center justify-between mb-3">
           <button
             type="button"
             onClick={handlePreviousMonth}
-            className={cn(
-              "p-2 rounded-lg transition-all duration-200 flex items-center justify-center",
-              "hover:bg-light-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2",
-              "active:scale-95"
-            )}
+            className="p-1.5 rounded-md hover:bg-dims-primary-tint text-dims-text-dark transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dims-primary"
             aria-label="Previous month"
           >
-            <ChevronLeft className="h-5 w-5 text-primary" strokeWidth={2.5} />
+            <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
           </button>
-          <Typography size="lg" weight="semibold" color="primary">
+          <span className="text-sm font-semibold text-dims-text-dark">
             {monthYear}
-          </Typography>
+          </span>
           <button
             type="button"
             onClick={handleNextMonth}
-            className={cn(
-              "p-2 rounded-lg transition-all duration-200 flex items-center justify-center",
-              "hover:bg-light-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2",
-              "active:scale-95"
-            )}
+            className="p-1.5 rounded-md hover:bg-dims-primary-tint text-dims-text-dark transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dims-primary"
             aria-label="Next month"
           >
-            <ChevronRight className="h-5 w-5 text-primary" strokeWidth={2.5} />
+            <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-2 mb-2">
+        {/* Weekday headers */}
+        <div className="grid grid-cols-7 gap-1 mb-1">
           {WEEKDAYS.map((day, index) => (
-            <div
-              key={day}
-              className={cn(
-                "text-center py-2.5",
-                index === 0 && "text-secondary"
-              )}
-            >
-              <Typography size="xs" weight="semibold" color="gray">
+            <div key={day} className="text-center py-1">
+              <span
+                className={cn(
+                  "text-xs font-semibold",
+                  index === 0
+                    ? "text-dims-red"
+                    : "text-dims-text-neutral"
+                )}
+              >
                 {day}
-              </Typography>
+              </span>
             </div>
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-2">
+        {/* Day grid */}
+        <div className="grid grid-cols-7 gap-1">
           {days.map((day, index) => {
             if (day === null) {
               return <div key={`empty-${index}`} className="aspect-square" />;
@@ -186,33 +181,36 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                 onClick={() => handleDateClick(day)}
                 disabled={disabled}
                 className={cn(
-                  "aspect-square rounded-lg transition-all duration-200 flex items-center justify-center relative",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2",
+                  "aspect-square rounded-md text-xs transition-all duration-150 flex items-center justify-center",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dims-primary focus-visible:ring-offset-1",
                   "active:scale-95",
-                  disabled
-                    ? "opacity-30 cursor-not-allowed bg-darkGray/50"
-                    : "cursor-pointer",
-                  selected
-                    ? "bg-secondary text-secondary-foreground hover:bg-secondary-hover shadow-md scale-105 border-2 border-secondary"
-                    : today
-                    ? "bg-light-green text-primary border-2 border-secondary hover:bg-light-green hover:border-secondary-hover font-medium"
-                    : isSunday
-                    ? "bg-darkGray text-white hover:bg-darkGray/80 hover:text-secondary border border-transparent hover:border-secondary/30"
-                    : "text-primary hover:bg-light-green hover:text-primary border border-transparent"
+                  disabled && "opacity-30 cursor-not-allowed",
+                  !disabled && !selected && "cursor-pointer",
+                  // Selected: solid primary fill
+                  selected &&
+                    "bg-dims-primary text-white font-semibold shadow-sm",
+                  // Today (not selected): primary tint bg + primary text + primary border
+                  !selected &&
+                    today &&
+                    "bg-dims-primary-tint text-dims-primary font-semibold border border-dims-primary",
+                  // Sunday (not selected, not today): red text
+                  !selected &&
+                    !today &&
+                    isSunday &&
+                    "text-dims-red hover:bg-dims-red-light",
+                  // Normal day (not selected, not today, not sunday)
+                  !selected &&
+                    !today &&
+                    !isSunday &&
+                    !disabled &&
+                    "text-dims-text-dark hover:bg-dims-primary-tint"
                 )}
                 aria-label={`Select ${
                   MONTHS[currentMonth.getMonth()]
                 } ${day}, ${currentMonth.getFullYear()}`}
-                aria-pressed={selected}
+                aria-pressed={!!selected}
               >
-                <Typography
-                  size="sm"
-                  weight={selected ? "semibold" : today ? "medium" : "normal"}
-                  color={today ? "primary" : isSunday ? "gray" : "primary"}
-                  className={cn(selected && "text-secondary-foreground")}
-                >
-                  {day}
-                </Typography>
+                {day}
               </button>
             );
           })}

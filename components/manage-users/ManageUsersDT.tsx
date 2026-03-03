@@ -1,12 +1,19 @@
+"use client";
+
 import {
   createManageUsersColumns,
-  handleAddUser,
   manageUsersDummyData,
+  ManageUser,
 } from "@/components/manage-users/manageUsersUtils";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
+import type { Column } from "../common/data-table/types";
 
-function ManageUsersDT() {
+interface IManageUsersDTProps {
+  onEdit: (user: ManageUser) => void;
+}
+
+function ManageUsersDT({ onEdit }: IManageUsersDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -19,19 +26,29 @@ function ManageUsersDT() {
     setSortDirection(direction);
   };
 
+  const handleColumnAction = (action: string, row: ManageUser) => {
+    if (action === "edit") {
+      onEdit(row);
+    }
+  };
+
   return (
     <div>
       <DataTable
         title={`${manageUsersDummyData.length} Users`}
         selectedItemName="User"
-        columns={createManageUsersColumns()}
-        data={manageUsersDummyData}
+        columns={
+          createManageUsersColumns(
+            handleColumnAction
+          ) as unknown as Column<Record<string, unknown>>[]
+        }
+        data={manageUsersDummyData as unknown as Record<string, unknown>[]}
         showActions={false}
         onSort={handleSort}
         sortColumn={sortColumn}
         showCheckbox={false}
         sortDirection={sortDirection}
-        onRowAction={handleAddUser}
+        onRowAction={() => {}}
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         totalItems={manageUsersDummyData.length}

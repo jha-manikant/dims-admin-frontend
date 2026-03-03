@@ -1,12 +1,18 @@
+"use client";
+
 import {
   createManageRolesColumns,
-  handleAddRole,
+  ManageRole,
   manageRolesDummyData,
 } from "@/components/manage-roles/manageRolesUtils";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
 
-function ManageRolesDT() {
+interface ManageRolesDTProps {
+  onEdit: (row: ManageRole) => void;
+}
+
+function ManageRolesDT({ onEdit }: ManageRolesDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -19,19 +25,23 @@ function ManageRolesDT() {
     setSortDirection(direction);
   };
 
+  const handleColumnAction = (action: string, row: ManageRole) => {
+    if (action === "edit") onEdit(row);
+  };
+
   return (
     <div>
       <DataTable
         title={`${manageRolesDummyData.length} Roles`}
         selectedItemName="Role"
-        columns={createManageRolesColumns()}
+        columns={createManageRolesColumns(onEdit)}
         data={manageRolesDummyData}
         showActions={false}
         onSort={handleSort}
         sortColumn={sortColumn}
         showCheckbox={false}
         sortDirection={sortDirection}
-        onRowAction={handleAddRole}
+        onRowAction={(action) => handleColumnAction(action, {} as ManageRole)}
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         totalItems={manageRolesDummyData.length}

@@ -90,7 +90,7 @@ export const DatePicker = React.forwardRef<HTMLDivElement, DatePickerProps>(
           <div className="relative w-full">
             <div
               className={cn(
-                "flex items-center gap-2 w-full rounded-2xl border border-gray bg-transparent px-4 py-2 cursor-pointer hover:border-secondary transition-colors",
+                "flex items-center gap-2 w-full h-10 rounded-md border border-gray-300 bg-transparent px-3 cursor-pointer hover:border-dims-primary transition-colors",
                 triggerClassName
               )}
             >
