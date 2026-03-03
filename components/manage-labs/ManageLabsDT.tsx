@@ -1,12 +1,19 @@
+"use client";
+
 import {
   createManageLabsColumns,
-  handleAddLab,
   manageLabsDummyData,
+  ManageLab,
 } from "@/components/manage-labs/manageLabsUtils";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
+import type { Column } from "../common/data-table/types";
 
-function ManageLabsDT() {
+interface IManageLabsDTProps {
+  onEdit: (lab: ManageLab) => void;
+}
+
+function ManageLabsDT({ onEdit }: IManageLabsDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -19,8 +26,10 @@ function ManageLabsDT() {
     setSortDirection(direction);
   };
 
-  const handleRowAction = (action: string, row: unknown) => {
-    console.log("Action:", action, "on row:", row);
+  const handleColumnAction = (action: string, row: ManageLab) => {
+    if (action === "edit") {
+      onEdit(row);
+    }
   };
 
   return (
@@ -28,14 +37,18 @@ function ManageLabsDT() {
       <DataTable
         title={`${manageLabsDummyData.length} Labs`}
         selectedItemName="Lab"
-        columns={createManageLabsColumns(handleRowAction)}
-        data={manageLabsDummyData}
+        columns={
+          createManageLabsColumns(
+            handleColumnAction
+          ) as unknown as Column<Record<string, unknown>>[]
+        }
+        data={manageLabsDummyData as unknown as Record<string, unknown>[]}
         showActions={false}
         onSort={handleSort}
         sortColumn={sortColumn}
         showCheckbox={false}
         sortDirection={sortDirection}
-        onRowAction={handleAddLab}
+        onRowAction={() => {}}
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         totalItems={manageLabsDummyData.length}
