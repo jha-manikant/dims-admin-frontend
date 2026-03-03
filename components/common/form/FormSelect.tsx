@@ -23,6 +23,7 @@ interface FormSelectProps {
   required?: boolean;
   placeholder?: string;
   disabled?: boolean;
+  triggerClassName?: string;
 }
 
 export default function FormSelect({
@@ -34,6 +35,7 @@ export default function FormSelect({
   required,
   placeholder = "Select",
   disabled,
+  triggerClassName,
 }: FormSelectProps) {
   return (
     <div className="flex flex-col gap-1">
@@ -62,7 +64,8 @@ export default function FormSelect({
             error
               ? "border-red-500 focus:ring-red-500 focus:border-red-500"
               : "border-gray-300",
-            disabled && "bg-gray-50"
+            disabled && "bg-gray-50",
+            triggerClassName
           )}
         >
           <SelectValue placeholder={placeholder} />
