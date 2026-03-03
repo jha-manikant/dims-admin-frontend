@@ -1,6 +1,13 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface Option {
   label: string;
@@ -8,13 +15,14 @@ interface Option {
 }
 
 interface FormSelectProps {
-  label: string;
+  label?: string;
   options: Option[];
   value?: string;
   onValueChange: (value: string) => void;
   error?: string;
   required?: boolean;
   placeholder?: string;
+  disabled?: boolean;
 }
 
 export default function FormSelect({
@@ -25,34 +33,53 @@ export default function FormSelect({
   error,
   required,
   placeholder = "Select",
+  disabled,
 }: FormSelectProps) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-sm font-medium text-gray-700">
-        {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
-      </label>
+      {label && (
+        <label
+          className={cn(
+            "text-sm font-medium",
+            disabled ? "text-gray-400" : "text-gray-700"
+          )}
+        >
+          {label}
+          {required && <span className="text-red-500 ml-1">*</span>}
+        </label>
+      )}
 
-      <select
-        value={value}
-        onChange={(e) => onValueChange(e.target.value)}
-        className={cn(
-          "h-10 px-3 rounded-md border text-sm outline-none transition bg-white",
-          error
-            ? "border-red-500 focus:ring-1 focus:ring-red-500"
-            : "border-gray-300 focus:border-dims-primary focus:ring-1 focus:ring-dims-primary"
-        )}
+      <Select
+        // Empty string → undefined so the placeholder is shown when nothing is selected
+        value={value || undefined}
+        onValueChange={onValueChange}
+        disabled={disabled}
       >
-        <option value="" disabled>
-          {placeholder}
-        </option>
+        <SelectTrigger
+          className={cn(
+            // Override ring thickness + offset to match FormInput
+            "focus:ring-1 focus:ring-offset-0",
+            error
+              ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+              : "border-gray-300",
+            disabled && "bg-gray-50"
+          )}
+        >
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
 
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
+        <SelectContent>
+          {options
+            // Radix SelectItem does not accept value="" — empty-value options
+            // are skipped because the placeholder already covers "nothing selected"
+            .filter((opt) => opt.value !== "")
+            .map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+        </SelectContent>
+      </Select>
 
       {error && <span className="text-xs text-red-500">{error}</span>}
     </div>

@@ -2,13 +2,14 @@ import { Column } from "@/components/common/data-table/types";
 import IconButton from "@/components/common/IconButton";
 import { PencilIcon } from "lucide-react";
 
-export const handleAddStepsEntity = () => {
-  return null;
-};
+export interface StepsEntity {
+  entity: string;
+  address: string;
+}
 
 export const createManageStepsEntityColumns = (
-  onAction: (action: string, row: unknown) => void
-): Column<unknown>[] => [
+  onAction: (action: string, row: StepsEntity) => void
+): Column<StepsEntity>[] => [
   {
     key: "entity",
     header: "Entity",
@@ -30,7 +31,7 @@ export const createManageStepsEntityColumns = (
     searchable: false,
     width: "100px",
     minWidth: "100px",
-    render: (_value: unknown, row: unknown) => {
+    render: (_value: unknown, row: StepsEntity) => {
       return (
         <div className="flex items-center justify-center">
           <IconButton
@@ -46,7 +47,7 @@ export const createManageStepsEntityColumns = (
   },
 ];
 
-export const manageStepsEntityDummyData = [
+export const manageStepsEntityDummyData: StepsEntity[] = [
   { entity: "demo", address: "Gurgaon, India - 122001" },
   { entity: "Testing1", address: "1000 New York Ave" },
   { entity: "Demo Court", address: "Demo Address" },

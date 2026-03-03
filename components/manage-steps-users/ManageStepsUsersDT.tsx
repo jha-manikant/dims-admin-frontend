@@ -1,12 +1,19 @@
+"use client";
+
 import {
   createManageStepsUsersColumns,
-  handleAddStepsUser,
   manageStepsUsersDummyData,
+  StepsUser,
 } from "@/components/manage-steps-users/manageStepsUsersUtils";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
+import type { Column } from "../common/data-table/types";
 
-function ManageStepsUsersDT() {
+interface IManageStepsUsersDTProps {
+  onEdit: (user: StepsUser) => void;
+}
+
+function ManageStepsUsersDT({ onEdit }: IManageStepsUsersDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -19,8 +26,10 @@ function ManageStepsUsersDT() {
     setSortDirection(direction);
   };
 
-  const handleRowAction = (action: string, row: unknown) => {
-    console.log("Action:", action, "on row:", row);
+  const handleColumnAction = (action: string, row: StepsUser) => {
+    if (action === "edit") {
+      onEdit(row);
+    }
   };
 
   return (
@@ -28,14 +37,20 @@ function ManageStepsUsersDT() {
       <DataTable
         title={`${manageStepsUsersDummyData.length} Users`}
         selectedItemName="User"
-        columns={createManageStepsUsersColumns(handleRowAction)}
-        data={manageStepsUsersDummyData}
+        columns={
+          createManageStepsUsersColumns(
+            handleColumnAction
+          ) as unknown as Column<Record<string, unknown>>[]
+        }
+        data={
+          manageStepsUsersDummyData as unknown as Record<string, unknown>[]
+        }
         showActions={false}
         onSort={handleSort}
         sortColumn={sortColumn}
         showCheckbox={false}
         sortDirection={sortDirection}
-        onRowAction={handleAddStepsUser}
+        onRowAction={() => {}}
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         totalItems={manageStepsUsersDummyData.length}

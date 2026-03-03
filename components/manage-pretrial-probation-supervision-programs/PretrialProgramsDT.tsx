@@ -1,12 +1,19 @@
+"use client";
+
 import {
   createPretrialProgramsColumns,
-  handleAddPretrialProgram,
   pretrialProgramsDummyData,
+  PretrialProgram,
 } from "@/components/manage-pretrial-probation-supervision-programs/managePretrialProgramsUtils";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
+import type { Column } from "../common/data-table/types";
 
-function PretrialProgramsDT() {
+interface IPretrialProgramsDTProps {
+  onEdit: (program: PretrialProgram) => void;
+}
+
+function PretrialProgramsDT({ onEdit }: IPretrialProgramsDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -19,8 +26,10 @@ function PretrialProgramsDT() {
     setSortDirection(direction);
   };
 
-  const handleRowAction = (action: string, row: unknown) => {
-    console.log("Action:", action, "on row:", row);
+  const handleColumnAction = (action: string, row: PretrialProgram) => {
+    if (action === "edit") {
+      onEdit(row);
+    }
   };
 
   return (
@@ -28,14 +37,18 @@ function PretrialProgramsDT() {
       <DataTable
         title={`${pretrialProgramsDummyData.length} Programs`}
         selectedItemName="Program"
-        columns={createPretrialProgramsColumns(handleRowAction)}
-        data={pretrialProgramsDummyData}
+        columns={
+          createPretrialProgramsColumns(
+            handleColumnAction
+          ) as unknown as Column<Record<string, unknown>>[]
+        }
+        data={pretrialProgramsDummyData as unknown as Record<string, unknown>[]}
         showActions={false}
         onSort={handleSort}
         sortColumn={sortColumn}
         showCheckbox={false}
         sortDirection={sortDirection}
-        onRowAction={handleAddPretrialProgram}
+        onRowAction={() => {}}
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         totalItems={pretrialProgramsDummyData.length}

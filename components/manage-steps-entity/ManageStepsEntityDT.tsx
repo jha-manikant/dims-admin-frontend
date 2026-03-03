@@ -1,12 +1,19 @@
+"use client";
+
 import {
   createManageStepsEntityColumns,
-  handleAddStepsEntity,
   manageStepsEntityDummyData,
+  StepsEntity,
 } from "@/components/manage-steps-entity/manageStepsEntityUtils";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
+import type { Column } from "../common/data-table/types";
 
-function ManageStepsEntityDT() {
+interface IManageStepsEntityDTProps {
+  onEdit: (entity: StepsEntity) => void;
+}
+
+function ManageStepsEntityDT({ onEdit }: IManageStepsEntityDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -19,8 +26,10 @@ function ManageStepsEntityDT() {
     setSortDirection(direction);
   };
 
-  const handleRowAction = (action: string, row: unknown) => {
-    console.log("Action:", action, "on row:", row);
+  const handleColumnAction = (action: string, row: StepsEntity) => {
+    if (action === "edit") {
+      onEdit(row);
+    }
   };
 
   return (
@@ -28,14 +37,20 @@ function ManageStepsEntityDT() {
       <DataTable
         title={`${manageStepsEntityDummyData.length} Entities`}
         selectedItemName="Entity"
-        columns={createManageStepsEntityColumns(handleRowAction)}
-        data={manageStepsEntityDummyData}
+        columns={
+          createManageStepsEntityColumns(
+            handleColumnAction
+          ) as unknown as Column<Record<string, unknown>>[]
+        }
+        data={
+          manageStepsEntityDummyData as unknown as Record<string, unknown>[]
+        }
         showActions={false}
         onSort={handleSort}
         sortColumn={sortColumn}
         showCheckbox={false}
         sortDirection={sortDirection}
-        onRowAction={handleAddStepsEntity}
+        onRowAction={() => {}}
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         totalItems={manageStepsEntityDummyData.length}

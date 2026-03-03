@@ -1,20 +1,34 @@
 import { Column } from "@/components/common/data-table/types";
 import IconButton from "@/components/common/IconButton";
+import {
+  MODULE_NAMES,
+  ModuleValue,
+} from "@/components/manage-pretrial-probation-supervision-programs/addEditProgramDrawer/AddEditProgramDrawer";
 import { PencilIcon } from "lucide-react";
 
-export const handleAddPretrialProgram = () => {
-  return null;
-};
+export interface PretrialProgram {
+  id: number;
+  entityName: string;
+  contactPhone: string;
+  email: string;
+  address: string;
+  city: string;
+  state: string;
+  zipcode: string;
+  website: string;
+  modules: ModuleValue[];
+}
 
 export const createPretrialProgramsColumns = (
-  onAction: (action: string, row: unknown) => void
-): Column<unknown>[] => [
+  onAction: (action: string, row: PretrialProgram) => void
+): Column<PretrialProgram>[] => [
   {
-    key: "entity",
+    key: "entityName",
     header: "Entity",
     sortable: true,
     searchable: true,
     minWidth: "300px",
+    render: (_value, row) => row.entityName,
   },
   {
     key: "address",
@@ -22,6 +36,8 @@ export const createPretrialProgramsColumns = (
     sortable: true,
     searchable: true,
     minWidth: "350px",
+    render: (_value, row) =>
+      `${row.address}, ${row.city}, ${row.state} ${row.zipcode}`,
   },
   {
     key: "actions",
@@ -30,61 +46,153 @@ export const createPretrialProgramsColumns = (
     searchable: false,
     width: "100px",
     minWidth: "100px",
-    render: (_value: unknown, row: unknown) => {
-      return (
-        <div className="flex items-center justify-center">
-          <IconButton
-            icon={PencilIcon}
-            iconSize={16}
-            aria-label="Edit"
-            className="text-primary"
-            onClick={() => onAction("edit", row)}
-          />
-        </div>
-      );
-    },
+    render: (_value, row) => (
+      <div className="flex items-center justify-center">
+        <IconButton
+          icon={PencilIcon}
+          iconSize={16}
+          aria-label="Edit"
+          className="text-primary"
+          onClick={() => onAction("edit", row)}
+        />
+      </div>
+    ),
   },
 ];
 
-export const pretrialProgramsDummyData = [
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const makeModules = (enabled: string[]): ModuleValue[] =>
+  MODULE_NAMES.map((name) => ({
+    name,
+    enabled: enabled.includes(name),
+    aliasQuickBooks: "",
+    billingStatus: "",
+    groupId: "",
+    customLabel: "",
+  }));
+
+// ─── Dummy data ───────────────────────────────────────────────────────────────
+
+export const pretrialProgramsDummyData: PretrialProgram[] = [
   {
-    entity: "12th JD Twelfth Judicial District Court",
-    address: "1000 New York Avenue, Alamogordo, NM-88310",
+    id: 1,
+    entityName: "12th JD Twelfth Judicial District Court",
+    contactPhone: "575-437-0000",
+    email: "12thjd@courts.nm.gov",
+    address: "1000 New York Avenue",
+    city: "Alamogordo",
+    state: "NM",
+    zipcode: "88310",
+    website: "",
+    modules: makeModules(["Pretrial", "Supervision"]),
   },
   {
-    entity: "12th Judicial District Court",
-    address: "1000 New York Ave, Alamogordo, New Mexico-88310",
+    id: 2,
+    entityName: "12th Judicial District Court",
+    contactPhone: "575-437-1234",
+    email: "12jdc@courts.nm.gov",
+    address: "1000 New York Ave",
+    city: "Alamogordo",
+    state: "NM",
+    zipcode: "88310",
+    website: "",
+    modules: makeModules(["Pretrial"]),
   },
   {
-    entity: "2ND JD Probation - Demo",
-    address: "Test, NM, New Mexico-12345",
+    id: 3,
+    entityName: "2ND JD Probation - Demo",
+    contactPhone: "",
+    email: "",
+    address: "Test",
+    city: "Albuquerque",
+    state: "NM",
+    zipcode: "12345",
+    website: "",
+    modules: makeModules(["Supervision", "Misdemeanor Probation"]),
   },
   {
-    entity: "3rd JD Dona Ana Magistrate Court",
-    address: "110 Calle de Alegra, Las Cruces, NM-88005",
+    id: 4,
+    entityName: "3rd JD Dona Ana Magistrate Court",
+    contactPhone: "575-523-8200",
+    email: "3rdjd@courts.nm.gov",
+    address: "110 Calle de Alegra",
+    city: "Las Cruces",
+    state: "NM",
+    zipcode: "88005",
+    website: "",
+    modules: makeModules(["Pretrial", "Community Service", "Supervision"]),
   },
   {
-    entity: "5th Judicial District Probation Office",
-    address: "400 Main Street, Roswell, NM-88201",
+    id: 5,
+    entityName: "5th Judicial District Probation Office",
+    contactPhone: "575-624-6600",
+    email: "",
+    address: "400 Main Street",
+    city: "Roswell",
+    state: "NM",
+    zipcode: "88201",
+    website: "",
+    modules: makeModules(["Misdemeanor Probation", "Supervision"]),
   },
   {
-    entity: "6th JD Supervision Services",
-    address: "220 Court Avenue, Carlsbad, NM-88220",
+    id: 6,
+    entityName: "6th JD Supervision Services",
+    contactPhone: "575-885-3344",
+    email: "",
+    address: "220 Court Avenue",
+    city: "Carlsbad",
+    state: "NM",
+    zipcode: "88220",
+    website: "",
+    modules: makeModules(["Supervision"]),
   },
   {
-    entity: "7th Judicial District Probation",
-    address: "150 Justice Drive, Truth or Consequences, NM-87901",
+    id: 7,
+    entityName: "7th Judicial District Probation",
+    contactPhone: "575-894-2255",
+    email: "",
+    address: "150 Justice Drive",
+    city: "Truth or Consequences",
+    state: "NM",
+    zipcode: "87901",
+    website: "",
+    modules: makeModules(["Pretrial", "Misdemeanor Probation"]),
   },
   {
-    entity: "8th JD Community Corrections",
-    address: "75 North Plaza, Las Vegas, NM-87701",
+    id: 8,
+    entityName: "8th JD Community Corrections",
+    contactPhone: "505-454-1100",
+    email: "",
+    address: "75 North Plaza",
+    city: "Las Vegas",
+    state: "NM",
+    zipcode: "87701",
+    website: "",
+    modules: makeModules(["Community Service", "Bridges"]),
   },
   {
-    entity: "9th JD Adult Probation",
-    address: "900 Central Ave, Clovis, NM-88101",
+    id: 9,
+    entityName: "9th JD Adult Probation",
+    contactPhone: "575-762-6300",
+    email: "",
+    address: "900 Central Ave",
+    city: "Clovis",
+    state: "NM",
+    zipcode: "88101",
+    website: "",
+    modules: makeModules(["Misdemeanor Probation"]),
   },
   {
-    entity: "10th Judicial District Supervision",
-    address: "500 Grant Street, Tucumcari, NM-88401",
+    id: 10,
+    entityName: "10th Judicial District Supervision",
+    contactPhone: "575-461-2525",
+    email: "",
+    address: "500 Grant Street",
+    city: "Tucumcari",
+    state: "NM",
+    zipcode: "88401",
+    website: "",
+    modules: makeModules(["Supervision", "New Mexico Navigator"]),
   },
 ];
