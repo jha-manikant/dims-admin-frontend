@@ -1,10 +1,18 @@
 import { Column } from "@/components/common/data-table/types";
+import IconButton from "@/components/common/IconButton";
+import { PencilIcon } from "lucide-react";
 
-export const handleAddAgencyProvider = () => {
-  return null;
-};
+export interface AgencyProvider {
+  agencyName: string;
+  email: string;
+  phone: string;
+  courtName: string;
+  isMat: string;
+}
 
-export const createManageAgencyProviderColumns = (): Column<unknown>[] => [
+export const createManageAgencyProviderColumns = (
+  onAction: (action: string, row: AgencyProvider) => void
+): Column<AgencyProvider>[] => [
   {
     key: "agencyName",
     header: "Agency/Provider Name",
@@ -40,9 +48,28 @@ export const createManageAgencyProviderColumns = (): Column<unknown>[] => [
     searchable: false,
     minWidth: "100px",
   },
+  {
+    key: "actions",
+    header: "Actions",
+    sortable: false,
+    searchable: false,
+    width: "100px",
+    minWidth: "100px",
+    render: (_value: unknown, row: AgencyProvider) => (
+      <div className="flex items-center justify-center">
+        <IconButton
+          icon={PencilIcon}
+          iconSize={16}
+          aria-label="Edit"
+          className="text-primary"
+          onClick={() => onAction("edit", row)}
+        />
+      </div>
+    ),
+  },
 ];
 
-export const manageAgencyProviderDummyData = [
+export const manageAgencyProviderDummyData: AgencyProvider[] = [
   {
     agencyName: "HRDA",
     email: "hrda@test.com",
