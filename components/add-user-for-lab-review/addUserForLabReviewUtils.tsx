@@ -1,134 +1,220 @@
 import { Column } from "@/components/common/data-table/types";
 import IconButton from "@/components/common/IconButton";
-import { PencilIcon, PowerIcon } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { PencilIcon } from "lucide-react";
+import type { UserRole } from "./addEditUserDrawer/AddEditUserDrawer";
 
-export const handleAddLabReviewUser = () => {
-  return null;
-};
+export interface LabReviewUser {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+  isActive: boolean;
+  address?: string;
+  postalCode?: string;
+  city?: string;
+  state?: string;
+}
 
 export const createLabReviewUsersColumns = (
-  onAction: (action: string, row: unknown) => void
-): Column<unknown>[] => [
+  onAction: (action: string, row: LabReviewUser) => void
+): Column<LabReviewUser>[] => [
   {
     key: "fullName",
     header: "Name",
     sortable: true,
     searchable: true,
-    width: "250px",
-    minWidth: "250px",
+    render: (_value, row) => `${row.firstName} ${row.lastName}`,
   },
   {
     key: "email",
     header: "Email",
     sortable: true,
     searchable: true,
-    width: "250px",
-    minWidth: "250px",
+    render: (_value, row) => row.email,
   },
   {
-    key: "contactNumber",
+    key: "phone",
     header: "Contact No.",
     sortable: true,
     searchable: true,
-    width: "250px",
-    minWidth: "250px",
+    render: (_value, row) => row.phone,
   },
   {
-    key: "entityName",
-    header: "Entity Name",
+    key: "role",
+    header: "Role",
     sortable: true,
     searchable: true,
-    minWidth: "250px",
+    width: "120px",
+    minWidth: "120px",
+    render: (_value, row) => row.role,
+  },
+  {
+    key: "status",
+    header: "Status",
+    sortable: false,
+    searchable: false,
+    width: "120px",
+    minWidth: "120px",
+    render: (_value, row) => (
+      <Switch
+        checked={row.isActive}
+        onCheckedChange={() => onAction("toggle-status", row)}
+      />
+    ),
   },
   {
     key: "actions",
     header: "Actions",
     sortable: false,
     searchable: false,
-    width: "100px",
-    minWidth: "100px",
-    render: (_value: unknown, row: unknown) => {
-      return (
-        <div className="flex items-center gap-2">
-          <IconButton
-            icon={PencilIcon}
-            iconSize={16}
-            aria-label="Edit"
-            className="text-primary"
-            onClick={() => onAction("edit", row)}
-          />
-          <IconButton
-            icon={PowerIcon}
-            iconSize={16}
-            aria-label="Toggle Status"
-            className="text-[#F7413B]"
-            onClick={() => onAction("active-inactive", row)}
-          />
-        </div>
-      );
-    },
+    width: "120px",
+    minWidth: "120px",
+    render: (_value, row) => (
+      <div className="flex items-center gap-2">
+        <IconButton
+          icon={PencilIcon}
+          iconSize={16}
+          aria-label="Edit"
+          className="text-primary"
+          onClick={() => onAction("edit", row)}
+        />
+      </div>
+    ),
   },
 ];
 
-export const labReveiwUsersDummyData = [
+export const labReveiwUsersDummyData: LabReviewUser[] = [
   {
-    fullName: "John Doe",
+    id: 1,
+    firstName: "John",
+    lastName: "Doe",
     email: "johndoe@email.com",
-    contactNumber: "123-456-7890",
-    entityName: "Entity A",
+    phone: "123-456-7890",
+    role: "Admin",
+    isActive: true,
+    address: "123 Main St",
+    city: "New York",
+    state: "NY",
+    postalCode: "10001",
   },
   {
-    fullName: "Jane Smith",
+    id: 2,
+    firstName: "Jane",
+    lastName: "Smith",
     email: "janesmith@email.com",
-    contactNumber: "234-567-8901",
-    entityName: "Entity B",
+    phone: "234-567-8901",
+    role: "Staff",
+    isActive: false,
+    address: "456 Oak Ave",
+    city: "Los Angeles",
+    state: "CA",
+    postalCode: "90001",
   },
   {
-    fullName: "Michael Johnson",
+    id: 3,
+    firstName: "Michael",
+    lastName: "Johnson",
     email: "michaeljohnson@email.com",
-    contactNumber: "345-678-9012",
-    entityName: "Entity C",
+    phone: "345-678-9012",
+    role: "Staff",
+    isActive: true,
+    address: "789 Pine Rd",
+    city: "Chicago",
+    state: "IL",
+    postalCode: "60601",
   },
   {
-    fullName: "Emily Davis",
+    id: 4,
+    firstName: "Emily",
+    lastName: "Davis",
     email: "emilydavis@email.com",
-    contactNumber: "456-789-0123",
-    entityName: "Entity D",
+    phone: "456-789-0123",
+    role: "Admin",
+    isActive: true,
+    address: "321 Elm St",
+    city: "Houston",
+    state: "TX",
+    postalCode: "77001",
   },
   {
-    fullName: "David Wilson",
+    id: 5,
+    firstName: "David",
+    lastName: "Wilson",
     email: "davidwilson@email.com",
-    contactNumber: "567-890-1234",
-    entityName: "Entity E",
+    phone: "567-890-1234",
+    role: "Staff",
+    isActive: false,
+    address: "654 Maple Dr",
+    city: "Phoenix",
+    state: "AZ",
+    postalCode: "85001",
   },
   {
-    fullName: "Sophia Martinez",
+    id: 6,
+    firstName: "Sophia",
+    lastName: "Martinez",
     email: "sophiamartinez@email.com",
-    contactNumber: "678-901-2345",
-    entityName: "Entity F",
+    phone: "678-901-2345",
+    role: "Staff",
+    isActive: true,
+    address: "987 Cedar Ln",
+    city: "Philadelphia",
+    state: "PA",
+    postalCode: "19101",
   },
   {
-    fullName: "James Anderson",
+    id: 7,
+    firstName: "James",
+    lastName: "Anderson",
     email: "jamesanderson@email.com",
-    contactNumber: "789-012-3456",
-    entityName: "Entity G",
+    phone: "789-012-3456",
+    role: "Admin",
+    isActive: true,
+    address: "147 Birch Blvd",
+    city: "San Antonio",
+    state: "TX",
+    postalCode: "78201",
   },
   {
-    fullName: "Olivia Thomas",
+    id: 8,
+    firstName: "Olivia",
+    lastName: "Thomas",
     email: "oliviathomas@email.com",
-    contactNumber: "890-123-4567",
-    entityName: "Entity H",
+    phone: "890-123-4567",
+    role: "Staff",
+    isActive: false,
+    address: "258 Spruce Way",
+    city: "San Diego",
+    state: "CA",
+    postalCode: "92101",
   },
   {
-    fullName: "William Taylor",
+    id: 9,
+    firstName: "William",
+    lastName: "Taylor",
     email: "williamtaylor@email.com",
-    contactNumber: "901-234-5678",
-    entityName: "Entity I",
+    phone: "901-234-5678",
+    role: "Staff",
+    isActive: true,
+    address: "369 Willow Ct",
+    city: "Dallas",
+    state: "TX",
+    postalCode: "75201",
   },
   {
-    fullName: "Ava Brown",
+    id: 10,
+    firstName: "Ava",
+    lastName: "Brown",
     email: "avabrown@email.com",
-    contactNumber: "012-345-6789",
-    entityName: "Entity J",
+    phone: "012-345-6789",
+    role: "Admin",
+    isActive: true,
+    address: "741 Ash Ave",
+    city: "San Jose",
+    state: "CA",
+    postalCode: "95101",
   },
 ];

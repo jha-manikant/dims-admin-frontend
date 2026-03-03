@@ -1,6 +1,6 @@
 import { Column } from "@/components/common/data-table/types";
 import IconButton from "@/components/common/IconButton";
-import { PencilIcon } from "lucide-react";
+import { EyeIcon, PencilIcon } from "lucide-react";
 
 export const handleAddLCMSLab = () => {
   return null;
@@ -38,26 +38,6 @@ export const createManageLCMSColumns = (
     minWidth: "150px",
   },
   {
-    key: "viewDetails",
-    header: "View Details",
-    sortable: false,
-    searchable: false,
-    width: "150px",
-    minWidth: "150px",
-    render: (_value: unknown, row: unknown) => {
-      return (
-        <div className="flex items-center justify-center">
-          <button
-            className="px-4 py-2 bg-primary text-white rounded-full text-sm"
-            onClick={() => onAction("view", row)}
-          >
-            View Details
-          </button>
-        </div>
-      );
-    },
-  },
-  {
     key: "actions",
     header: "Actions",
     sortable: false,
@@ -67,6 +47,13 @@ export const createManageLCMSColumns = (
     render: (_value: unknown, row: unknown) => {
       return (
         <div className="flex items-center justify-center">
+          <IconButton
+            icon={EyeIcon}
+            iconSize={16}
+            aria-label="Edit"
+            className="text-primary"
+            onClick={() => onAction("edit", row)}
+          />
           <IconButton
             icon={PencilIcon}
             iconSize={16}
