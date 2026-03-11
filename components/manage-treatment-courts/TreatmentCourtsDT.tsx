@@ -1,12 +1,16 @@
 import {
   createTreatmentCourtsColumns,
-  handleAddCourt,
   treatmentCourtsDummyData,
+  type TreatmentCourt,
 } from "@/components/manage-treatment-courts/manageTreatmentCourtsUtils";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
 
-function TreatmentCourtsDT() {
+interface Props {
+  onEdit: (court: TreatmentCourt) => void;
+}
+
+function TreatmentCourtsDT({ onEdit }: Props) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -19,8 +23,10 @@ function TreatmentCourtsDT() {
     setSortDirection(direction);
   };
 
-  const handleRowAction = (action: string, row: unknown) => {
-    console.log("Action:", action, "on row:", row);
+  const handleRowAction = (action: string, row: TreatmentCourt) => {
+    if (action === "edit") {
+      onEdit(row);
+    }
   };
 
   return (
@@ -28,14 +34,15 @@ function TreatmentCourtsDT() {
       <DataTable
         title={`${treatmentCourtsDummyData.length} Courts`}
         selectedItemName="Court"
-        columns={createTreatmentCourtsColumns(handleRowAction)}
-        data={treatmentCourtsDummyData}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        columns={createTreatmentCourtsColumns(handleRowAction) as any}
+        data={treatmentCourtsDummyData as unknown as Record<string, unknown>[]}
         showActions={false}
         onSort={handleSort}
         sortColumn={sortColumn}
         showCheckbox={false}
         sortDirection={sortDirection}
-        onRowAction={handleAddCourt}
+        onRowAction={() => null}
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         totalItems={treatmentCourtsDummyData.length}
