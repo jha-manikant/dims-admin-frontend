@@ -153,7 +153,7 @@ export function TableBody<T extends Record<string, unknown>>({
                       >
                         <ChevronDown
                           className={cn(
-                            "w-4 h-4 text-primary transition-transform",
+                            "w-4 h-4 text-dims-text-dark transition-transform",
                             !isExpanded && "rotate-[-90deg]"
                           )}
                         />
@@ -166,7 +166,7 @@ export function TableBody<T extends Record<string, unknown>>({
                     ) : (
                       <Typography
                         size="sm"
-                        color="primary"
+                        color="default"
                         weight="normal"
                         className="break-words overflow-hidden text-ellipsis"
                       >

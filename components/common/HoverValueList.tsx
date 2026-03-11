@@ -136,7 +136,7 @@ export const HoverValueList = ({
                   <Typography
                     size="md"
                     weight="normal"
-                    color="primary"
+                    color="default"
                     className="whitespace-normal"
                   >
                     {value}

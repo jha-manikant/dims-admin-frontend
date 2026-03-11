@@ -47,7 +47,7 @@ export function TablePagination({
   return (
     <div className="px-4 py-3 bg-white rounded-b-lg flex flex-wrap gap-4 items-center justify-between">
       <div className="flex items-center gap-2">
-        <Typography size="sm" color="primary" weight="semibold">
+        <Typography size="sm" color="default" weight="semibold">
           Items per page:
         </Typography>
         {onItemsPerPageChange ? (
@@ -69,7 +69,7 @@ export function TablePagination({
                 <SelectItem
                   key={option}
                   value={String(option)}
-                  className="rounded-lg py-2 pl-3 pr-3 text-sm font-semibold text-primary cursor-pointer hover:bg-light-green focus:bg-light-green data-[highlighted]:bg-light-green data-[state=checked]:bg-light-green/90 [&>span:first-child]:!hidden"
+                  className="rounded-lg py-2 pl-3 pr-3 text-sm font-semibold text-dims-text-dark cursor-pointer hover:bg-light-green focus:bg-light-green data-[highlighted]:bg-light-green data-[state=checked]:bg-light-green/90 [&>span:first-child]:!hidden"
                 >
                   {option}
                 </SelectItem>
@@ -77,14 +77,14 @@ export function TablePagination({
             </SelectContent>
           </Select>
         ) : (
-          <Typography size="sm" color="primary" weight="semibold">
+          <Typography size="sm" color="default" weight="semibold">
             {itemsPerPage}
           </Typography>
         )}
       </div>
 
       <div className="flex items-center">
-        <Typography size="sm" color="primary" weight="semibold">
+        <Typography size="sm" color="default" weight="semibold">
           {safeTotalItems === 1
             ? `Item ${startItem} of ${totalItems}`
             : `Items ${startItem}-${endItem} of ${totalItems}`}
@@ -92,7 +92,7 @@ export function TablePagination({
       </div>
 
       <div className="flex items-center gap-2">
-        <Typography size="sm" color="primary" weight="semibold">
+        <Typography size="sm" color="default" weight="semibold">
           Page {currentPage} of {totalPages}
         </Typography>
         <div className="flex items-center gap-1">

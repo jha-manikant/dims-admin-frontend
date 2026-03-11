@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useCallback, useId, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -37,10 +38,21 @@ export default function FormSelect({
   disabled,
   triggerClassName,
 }: FormSelectProps) {
+  const id = useId();
+  // Radix Select doesn't support clearing (setting value to "" or undefined)
+  // once a value has been chosen. We force a remount by changing the key.
+  const [resetKey, setResetKey] = useState(0);
+
+  const handleClear = useCallback(() => {
+    onValueChange("");
+    setResetKey((k) => k + 1);
+  }, [onValueChange]);
+
   return (
     <div className="flex flex-col gap-1">
       {label && (
         <label
+          htmlFor={id}
           className={cn(
             "text-sm font-medium",
             disabled ? "text-gray-400" : "text-gray-700"
@@ -52,29 +64,26 @@ export default function FormSelect({
       )}
 
       <Select
-        // Empty string → undefined so the placeholder is shown when nothing is selected
+        key={resetKey}
         value={value || undefined}
         onValueChange={onValueChange}
         disabled={disabled}
       >
         <SelectTrigger
           className={cn(
-            // Override ring thickness + offset to match FormInput
-            "focus:ring-1 focus:ring-offset-0",
             error
-              ? "border-red-500 focus:ring-red-500 focus:border-red-500"
+              ? "border-red-500 data-[state=open]:border-red-500 data-[state=open]:ring-red-500"
               : "border-gray-300",
             disabled && "bg-gray-50",
             triggerClassName
           )}
+          onClear={value ? handleClear : undefined}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
 
         <SelectContent>
           {options
-            // Radix SelectItem does not accept value="" — empty-value options
-            // are skipped because the placeholder already covers "nothing selected"
             .filter((opt) => opt.value !== "")
             .map((opt) => (
               <SelectItem key={opt.value} value={opt.value}>

@@ -53,7 +53,7 @@ export function DataTableToolbar<T extends Record<string, unknown>>({
       {showTopBar && (
         <div className="flex items-center justify-between gap-6 px-4 py-3">
           {displayTitle && (
-            <Typography size="md" weight="semibold" color="primary">
+            <Typography size="md" weight="semibold" color="default">
               {displayTitle}
             </Typography>
           )}

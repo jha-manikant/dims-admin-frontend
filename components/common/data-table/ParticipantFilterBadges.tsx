@@ -43,11 +43,11 @@ const ParticipantFilterBadges = ({
           variant="outline"
           className={`flex items-center gap-2 rounded-full px-2 py-0.5 ${backgroundColor}`}
         >
-          <Typography size="xs" weight="normal" color="primary">
+          <Typography size="xs" weight="normal" color="default">
             {participant.name}
           </Typography>
           <X
-            className="w-3 h-3 text-secondary cursor-pointer hover:text-primary transition-colors"
+            className="w-3 h-3 text-secondary cursor-pointer hover:text-dims-text-dark transition-colors"
             onClick={() => onRemove(participant.id)}
           />
         </Badge>

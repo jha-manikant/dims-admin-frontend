@@ -8,9 +8,10 @@ import { DataTable } from "../common/data-table/DataTable";
 
 interface Props {
   onEdit: (court: TreatmentCourt) => void;
+  onMapJudge: (court: TreatmentCourt) => void;
 }
 
-function TreatmentCourtsDT({ onEdit }: Props) {
+function TreatmentCourtsDT({ onEdit, onMapJudge }: Props) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -26,6 +27,8 @@ function TreatmentCourtsDT({ onEdit }: Props) {
   const handleRowAction = (action: string, row: TreatmentCourt) => {
     if (action === "edit") {
       onEdit(row);
+    } else if (action === "map-judge") {
+      onMapJudge(row);
     }
   };
 

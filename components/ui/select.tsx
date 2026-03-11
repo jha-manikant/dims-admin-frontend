@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { ChevronDown, ChevronUp, Check } from "lucide-react";
+import { ChevronDown, ChevronUp, Check, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -12,19 +12,37 @@ const SelectValue = SelectPrimitive.Value;
 
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
+    onClear?: () => void;
+  }
+>(({ className, children, onClear, ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-dims-primary focus:ring-offset-2 focus:border-dims-primary disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+      "flex h-10 w-full items-center gap-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background outline-none focus:outline-none focus:ring-0 focus-visible:outline-none data-[state=open]:border-dims-primary data-[state=open]:ring-1 data-[state=open]:ring-dims-primary disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
     {...props}
   >
-    {children}
+    <span className="flex-1 truncate text-left [&>span]:line-clamp-1">
+      {children}
+    </span>
+    {onClear && (
+      <span
+        role="button"
+        aria-label="Clear selection"
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          onClear();
+        }}
+        className="shrink-0 rounded-sm p-0.5 text-gray-400 hover:text-gray-600"
+      >
+        <X className="h-3.5 w-3.5" />
+      </span>
+    )}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 opacity-50" />
+      <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -116,7 +134,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none focus:bg-dims-primary-tint focus:text-dims-primary data-disabled:pointer-events-none data-disabled:opacity-50",
       className
     )}
     {...props}

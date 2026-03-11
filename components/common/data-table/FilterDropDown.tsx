@@ -38,7 +38,7 @@ const FilterDropDown = ({
     <div className="col-span-2 w-full bg-[#F4F6F8] rounded-lg transition-all px-4 py-3 flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">
-          <Typography size="md" weight="normal" color="primary">
+          <Typography size="md" weight="normal" color="default">
             Filters
           </Typography>
           <Button variant="default" className="flex-1" onClick={handleClearAll}>
@@ -50,7 +50,7 @@ const FilterDropDown = ({
         <IconButton
           icon={X}
           iconSize={16}
-          className="text-primary"
+          className="text-dims-text-dark"
           onClick={onClose}
         />
       </div>
@@ -62,11 +62,11 @@ const FilterDropDown = ({
               variant="outline"
               className="flex items-center gap-2 rounded-full px-2 py-1"
             >
-              <Typography size="xs" weight="normal" color="primary">
+              <Typography size="xs" weight="normal" color="default">
                 {filter.label}: {filter.value}
               </Typography>
               <X
-                className="w-3 h-3 text-secondary cursor-pointer hover:text-primary transition-colors"
+                className="w-3 h-3 text-secondary cursor-pointer hover:text-dims-text-dark transition-colors"
                 onClick={() => onRemoveFilter?.(filter.key)}
               />
             </Badge>

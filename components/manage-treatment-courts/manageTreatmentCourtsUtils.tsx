@@ -1,7 +1,13 @@
 import { Column } from "@/components/common/data-table/types";
 import IconButton from "@/components/common/IconButton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { TreatmentCourt } from "./addEditCourtDrawer/courtFormTypes";
-import { GavelIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { GavelIcon, PencilIcon } from "lucide-react";
 
 export type { TreatmentCourt };
 
@@ -34,33 +40,38 @@ export const createTreatmentCourtsColumns = (
     header: "Actions",
     sortable: false,
     searchable: false,
-    width: "144px",
-    minWidth: "144px",
+    width: "120px",
+    minWidth: "120px",
     render: (_value: unknown, row: TreatmentCourt) => {
       return (
-        <div className="flex items-center gap-2">
-          <IconButton
-            icon={GavelIcon}
-            iconSize={16}
-            aria-label="Map Judge(s)"
-            className="text-primary"
-            onClick={() => onAction("map-judge", row)}
-          />
-          <IconButton
-            icon={PencilIcon}
-            iconSize={16}
-            aria-label="Edit Court"
-            className="text-primary"
-            onClick={() => onAction("edit", row)}
-          />
-          <IconButton
-            icon={Trash2Icon}
-            iconSize={16}
-            aria-label="Delete Court"
-            className="text-[#F7413B]"
-            onClick={() => onAction("delete", row)}
-          />
-        </div>
+        <TooltipProvider>
+          <div className="flex items-center gap-2">
+            <Tooltip>
+              <TooltipTrigger className="rounded-full">
+                <IconButton
+                  icon={GavelIcon}
+                  iconSize={16}
+                  aria-label="Map Court with Judge(s)"
+                  className="text-primary"
+                  onClick={() => onAction("map-judge", row)}
+                />
+              </TooltipTrigger>
+              <TooltipContent>Map Court with Judge(s)</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger className="rounded-full">
+                <IconButton
+                  icon={PencilIcon}
+                  iconSize={16}
+                  aria-label="Edit"
+                  className="text-primary"
+                  onClick={() => onAction("edit", row)}
+                />
+              </TooltipTrigger>
+              <TooltipContent>Edit</TooltipContent>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
       );
     },
   },
@@ -77,15 +88,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: true,
+    uid1Name: "",
     uid2: false,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -93,6 +109,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -111,15 +128,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: true,
+    uid1Name: "",
     uid2: true,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -127,6 +149,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -145,15 +168,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: true,
+    uid1Name: "",
     uid2: true,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -161,6 +189,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -179,15 +208,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: true,
+    uid1Name: "",
     uid2: true,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -195,6 +229,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -213,15 +248,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: false,
+    uid1Name: "",
     uid2: false,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -229,6 +269,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -247,15 +288,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: true,
+    uid1Name: "",
     uid2: true,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -263,6 +309,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -281,15 +328,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: true,
+    uid1Name: "",
     uid2: false,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -297,6 +349,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -315,15 +368,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: false,
+    uid1Name: "",
     uid2: false,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -331,6 +389,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -349,15 +408,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: false,
+    uid1Name: "",
     uid2: true,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -365,6 +429,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,
@@ -383,15 +448,20 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     zipcode: "",
     participantAppActive: true,
     mfa: false,
+    mfaType: "",
     dockets: {},
     uid1: true,
+    uid1Name: "",
     uid2: false,
+    uid2Name: "",
     enableCallingSurvey: false,
     makeInductionDataEditable: false,
     isNoShowPositive: false,
     skipValidationWhileInduction: false,
     parentsHavingCommonChildren: false,
     automatedCaseNumber: false,
+    countyForAutoCaseNumber: "",
+    courtCode: "",
     allowDemotion: false,
     enableMedicalConditionDropdown: false,
     showCollectionDate: false,
@@ -399,6 +469,7 @@ export const treatmentCourtsDummyData: TreatmentCourt[] = [
     positiveTestDetailsOnReport: false,
     enablePrivateJournalOption: false,
     isLCMSLabActive: false,
+    lcmsLab: "",
     makeArrestDateMandatory: false,
     enableMessaging: false,
     hideUIDInStaffReport: false,

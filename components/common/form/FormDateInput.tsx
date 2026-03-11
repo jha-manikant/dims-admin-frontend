@@ -29,9 +29,9 @@ const FormDateInput = React.forwardRef<HTMLDivElement, FormDateInputProps>(
     return (
       <div className={cn("flex flex-col gap-2", containerClassName)} ref={ref}>
         {label && (
-          <Typography size="sm" weight="normal" color="primary">
+          <Typography size="sm" weight="normal" color="default">
             {label}
-            {required && <span className="text-primary">*</span>}
+            {required && <span className="text-dims-red">*</span>}
           </Typography>
         )}
         <DatePicker value={value} onChange={onChange} {...datePickerProps} />
@@ -39,7 +39,7 @@ const FormDateInput = React.forwardRef<HTMLDivElement, FormDateInputProps>(
           <Typography
             size="xs"
             weight="normal"
-            color="primary"
+            color="default"
             className="text-red-500"
           >
             {error}

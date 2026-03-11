@@ -42,6 +42,7 @@ const fontStyle: FontStyleProps = {
 };
 
 const colorStyle: ColorStyleProps = {
+  default: "text-dims-text-dark",
   primary: "text-primary",
   secondary: "text-secondary",
   gray: "text-gray",
@@ -55,7 +56,7 @@ export const Typography = ({
   children,
   size,
   weight = "normal",
-  color = "primary",
+  color = "default",
   className,
   as: Component = "p",
 }: CustomTextProps) => {

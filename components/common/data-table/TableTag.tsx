@@ -21,7 +21,7 @@ export function TableTag({
           className="h-2 w-2 rounded-full"
           style={{ backgroundColor: dotColor }}
         />
-        <Typography size="xs" color="primary" weight="normal">
+        <Typography size="xs" color="default" weight="normal">
           {label}
         </Typography>
       </span>

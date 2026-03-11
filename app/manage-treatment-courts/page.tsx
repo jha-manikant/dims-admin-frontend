@@ -6,8 +6,10 @@ import PageHeader from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 function ManageTreatmentCourtsPage() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [selectedCourt, setSelectedCourt] = useState<TreatmentCourt | null>(
@@ -26,6 +28,12 @@ function ManageTreatmentCourtsPage() {
     setIsOpen(true);
   };
 
+  const handleMapJudge = (court: TreatmentCourt) => {
+    router.push(
+      `/manage-treatment-courts/map-judges?court=${encodeURIComponent(court.courtName)}`
+    );
+  };
+
   return (
     <div>
       <PageHeader
@@ -37,7 +45,7 @@ function ManageTreatmentCourtsPage() {
           </Button>,
         ]}
       />
-      <TreatmentCourtsDT onEdit={handleEdit} />
+      <TreatmentCourtsDT onEdit={handleEdit} onMapJudge={handleMapJudge} />
 
       <AddEditCourtDrawer
         isOpen={isOpen}

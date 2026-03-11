@@ -70,16 +70,14 @@ export function ColumnSelector<T extends Record<string, unknown>>({
           <Button
             variant="default"
             className={cn(
-              "h-7 bg-transparent border border-gray rounded-xl text-primary px-3 flex items-center gap-2 hover:bg-light-green transition-colors",
+              "h-7 bg-transparent border border-gray rounded-xl text-dims-text-dark px-3 flex items-center gap-2 hover:bg-light-green transition-colors",
               open && "bg-white hover:bg-white border-none"
             )}
             size="sm"
             disabled={disabled}
           >
-            <Columns
-              className={cn("h-3 w-3 text-primary", open && "text-secondary")}
-            />
-            <Typography size="xs" weight="semibold" color="primary">
+            <Columns className="h-3 w-3 text-dims-text-dark" />
+            <Typography size="xs" weight="semibold" color="default">
               Columns
             </Typography>
           </Button>
@@ -89,7 +87,7 @@ export function ColumnSelector<T extends Record<string, unknown>>({
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <Typography size="md" weight="semibold" color="primary">
+          <Typography size="md" weight="semibold" color="default">
             Select Column
           </Typography>
           <div className="flex items-center gap-2">
@@ -124,20 +122,14 @@ export function ColumnSelector<T extends Record<string, unknown>>({
               >
                 <IconCheckbox
                   checked={isVisible}
-                  onChange={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    const checked = Boolean(e.target.checked);
-                    onColumnVisibilityToggle(column.key, checked);
-                  }}
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onCheckedChange={(checked) => {
+                    onColumnVisibilityToggle(column.key, Boolean(checked));
                   }}
                 />
                 <Typography
                   size="sm"
                   weight="normal"
-                  color="primary"
+                  color="default"
                   className="select-none pointer-events-none"
                 >
                   {columnLabel}

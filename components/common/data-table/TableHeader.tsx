@@ -221,7 +221,7 @@ export function TableHeader<T extends Record<string, unknown>>({
                       />
                     ) : (
                       <ArrowDownUp
-                        className="h-4 w-4 text-primary"
+                        className="h-4 w-4 text-dims-primary"
                         strokeWidth={2.5}
                         aria-hidden
                       />
@@ -232,7 +232,7 @@ export function TableHeader<T extends Record<string, unknown>>({
                   <Typography
                     size="sm"
                     weight="semibold"
-                    color="primary"
+                    color="default"
                     className="flex items-center gap-2 break-words flex-1 min-w-0"
                   >
                     {column.header}
@@ -253,8 +253,8 @@ export function TableHeader<T extends Record<string, unknown>>({
                       className={cn(
                         "flex h-6 w-6 items-center justify-center rounded-lg border transition-colors flex-shrink-0 hover:scale-110 text-xs",
                         pinDirection === "left"
-                          ? "border-none bg-[#81899753] text-primary"
-                          : "border-[#81899761] text-primary hover:border-[#81899722] hover:bg-[#81899722]"
+                          ? "border-none bg-[#81899753] text-dims-text-dark"
+                          : "border-[#81899761] text-dims-text-dark hover:border-[#81899722] hover:bg-[#81899722]"
                       )}
                     >
                       📌
@@ -290,7 +290,7 @@ export function TableHeader<T extends Record<string, unknown>>({
                         }`}
                         disabled={isLoading}
                         containerClassName="w-full min-w-0"
-                        inputClassName="text-xs placeholder:text-gray text-primary w-full"
+                        inputClassName="text-xs placeholder:text-gray text-dims-text-dark w-full"
                       />
                       {columnSearch[column.key] && (
                         <button
@@ -306,7 +306,7 @@ export function TableHeader<T extends Record<string, unknown>>({
                           } search`}
                         >
                           <X
-                            className="h-3 w-3 text-secondary transition-colors hover:text-primary"
+                            className="h-3 w-3 text-secondary transition-colors hover:text-dims-text-dark"
                             strokeWidth={2.5}
                           />
                         </button>
@@ -316,7 +316,7 @@ export function TableHeader<T extends Record<string, unknown>>({
                     <>
                       <Search
                         className={cn(
-                          "absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-primary",
+                          "absolute left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-dims-primary",
                           isLoading && "text-gray"
                         )}
                         strokeWidth={2.5}
@@ -331,7 +331,7 @@ export function TableHeader<T extends Record<string, unknown>>({
                           isStringHeader ? String(column.header) : column.key
                         }`}
                         disabled={isLoading}
-                        className="h-8 w-full pl-8 pr-8 bg-transparent rounded-2xl border-none text-xs placeholder:text-gray text-primary focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary"
+                        className="h-8 w-full pl-8 pr-8 bg-transparent rounded-2xl border-none text-xs placeholder:text-gray text-dims-text-dark focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary"
                         aria-label={`Search ${
                           isStringHeader ? String(column.header) : column.key
                         }`}
@@ -347,7 +347,7 @@ export function TableHeader<T extends Record<string, unknown>>({
                           } search`}
                         >
                           <X
-                            className="h-3 w-3 text-secondary transition-colors hover:text-primary"
+                            className="h-3 w-3 text-secondary transition-colors hover:text-dims-text-dark"
                             strokeWidth={2.5}
                           />
                         </button>
@@ -378,7 +378,7 @@ export function TableHeader<T extends Record<string, unknown>>({
               right: 0,
             }}
           >
-            <Typography size="md" weight="semibold" color="primary">
+            <Typography size="md" weight="semibold" color="default">
               Actions
             </Typography>
           </div>

@@ -16,15 +16,20 @@ export interface TreatmentCourt {
   zipcode: string;
   participantAppActive: boolean;
   mfa: boolean;
+  mfaType: string;
   dockets: Record<string, DocketEntry>;
   uid1: boolean;
+  uid1Name: string;
   uid2: boolean;
+  uid2Name: string;
   enableCallingSurvey: boolean;
   makeInductionDataEditable: boolean;
   isNoShowPositive: boolean;
   skipValidationWhileInduction: boolean;
   parentsHavingCommonChildren: boolean;
   automatedCaseNumber: boolean;
+  countyForAutoCaseNumber: string;
+  courtCode: string;
   allowDemotion: boolean;
   enableMedicalConditionDropdown: boolean;
   showCollectionDate: boolean;
@@ -32,6 +37,7 @@ export interface TreatmentCourt {
   positiveTestDetailsOnReport: boolean;
   enablePrivateJournalOption: boolean;
   isLCMSLabActive: boolean;
+  lcmsLab: string;
   makeArrestDateMandatory: boolean;
   enableMessaging: boolean;
   hideUIDInStaffReport: boolean;
@@ -85,15 +91,20 @@ export const emptyCourtDefaults: TreatmentCourt = {
   zipcode: "",
   participantAppActive: false,
   mfa: false,
+  mfaType: "",
   dockets: emptyDockets,
   uid1: false,
+  uid1Name: "",
   uid2: false,
+  uid2Name: "",
   enableCallingSurvey: false,
   makeInductionDataEditable: false,
   isNoShowPositive: false,
   skipValidationWhileInduction: false,
   parentsHavingCommonChildren: false,
   automatedCaseNumber: false,
+  countyForAutoCaseNumber: "",
+  courtCode: "",
   allowDemotion: false,
   enableMedicalConditionDropdown: false,
   showCollectionDate: false,
@@ -101,6 +112,7 @@ export const emptyCourtDefaults: TreatmentCourt = {
   positiveTestDetailsOnReport: false,
   enablePrivateJournalOption: false,
   isLCMSLabActive: false,
+  lcmsLab: "",
   makeArrestDateMandatory: false,
   enableMessaging: false,
   hideUIDInStaffReport: false,
@@ -136,4 +148,22 @@ export const COUNTY_OPTIONS = [
   { label: "Bernalillo", value: "bernalillo" },
   { label: "Dona Ana", value: "dona_ana" },
   { label: "McKinley", value: "mckinley" },
+];
+
+export const MFA_TYPE_OPTIONS = [
+  { label: "SMS", value: "sms" },
+  { label: "Email", value: "email" },
+  { label: "Authenticator App", value: "authenticator" },
+];
+
+export const COURT_CODE_OPTIONS = [
+  { label: "Code 1", value: "code1" },
+  { label: "Code 2", value: "code2" },
+  { label: "Code 3", value: "code3" },
+];
+
+export const LCMS_LAB_OPTIONS = [
+  { label: "Lab 1", value: "lab1" },
+  { label: "Lab 2", value: "lab2" },
+  { label: "Lab 3", value: "lab3" },
 ];

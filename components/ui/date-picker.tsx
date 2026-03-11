@@ -107,7 +107,7 @@ export const DatePicker = React.forwardRef<HTMLDivElement, DatePickerProps>(
                 readOnly
                 disabled={disabled}
                 className={cn(
-                  "flex-1 h-auto border-none bg-transparent p-0 text-primary placeholder:text-gray focus:border-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 cursor-pointer",
+                  "flex-1 h-auto border-none bg-transparent p-0 text-dims-text-dark placeholder:text-gray focus:border-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 cursor-pointer",
                   inputClassName
                 )}
               />

@@ -29,8 +29,13 @@ export default function FormToggle({
           onCheckedChange={onCheckedChange}
           disabled={disabled}
         />
-        <span className="text-sm text-gray-500">
-          ({statusText.off}/{statusText.on})
+        <span
+          className={cn(
+            "text-xs font-medium",
+            checked ? "text-dims-primary" : "text-gray-400"
+          )}
+        >
+          {checked ? statusText.on : statusText.off}
         </span>
       </div>
     </div>

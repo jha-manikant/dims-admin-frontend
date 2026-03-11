@@ -72,7 +72,7 @@ export function ExpandedRowContent({
                           ) : (
                             <Typography
                               size="sm"
-                              color="primary"
+                              color="default"
                               weight="normal"
                               className="break-words overflow-hidden text-ellipsis"
                             >

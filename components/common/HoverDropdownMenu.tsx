@@ -165,7 +165,7 @@ export const HoverDropdownMenu = ({
                     key={index}
                     variant="default"
                     className={cn(
-                      "bg-transparent border-none text-primary hover:bg-secondary/10 px-3 py-2 h-auto w-full justify-start hover:bg-light-green",
+                      "bg-transparent border-none text-dims-text-dark hover:bg-secondary/10 px-3 py-2 h-auto w-full justify-start hover:bg-light-green",
                       item.className
                     )}
                     onClick={() => {
