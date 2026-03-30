@@ -45,7 +45,7 @@ export const createManageUsersColumns = (
           icon={PencilIcon}
           iconSize={16}
           aria-label="Edit"
-          className="text-primary"
+          className=""
           onClick={() => onAction("edit", row)}
         />
       </div>
@@ -54,11 +54,39 @@ export const createManageUsersColumns = (
 ];
 
 export const manageUsersDummyData: ManageUser[] = [
-  { userName: "Adity Sharma", userType: "Agency/Provider", court: "Datagain Test Court" },
-  { userName: "Dims Coordinator", userType: "Supervisor", court: "1st JD Adult Treatment Court - Rio Arriba, NM" },
-  { userName: "Dims Judge", userType: "Judge", court: "1st Judicial Demo Court" },
-  { userName: "Rishi Darira", userType: "Judge", court: "1st Judicial Demo Court" },
-  { userName: "Joe Mitchell", userType: "Agency/Provider", court: "Datagain Test Court" },
-  { userName: "Don Harris", userType: "Judge", court: "1st JD Adult Treatment Court - Rio Arriba, NM" },
-  { userName: "Adam Flores", userType: "Drug Court Coordinator", court: "1st JD Adult Treatment Court - Rio Arriba, NM" },
+  {
+    userName: "Adity Sharma",
+    userType: "Agency/Provider",
+    court: "Datagain Test Court",
+  },
+  {
+    userName: "Dims Coordinator",
+    userType: "Supervisor",
+    court: "1st JD Adult Treatment Court - Rio Arriba, NM",
+  },
+  {
+    userName: "Dims Judge",
+    userType: "Judge",
+    court: "1st Judicial Demo Court",
+  },
+  {
+    userName: "Rishi Darira",
+    userType: "Judge",
+    court: "1st Judicial Demo Court",
+  },
+  {
+    userName: "Joe Mitchell",
+    userType: "Agency/Provider",
+    court: "Datagain Test Court",
+  },
+  {
+    userName: "Don Harris",
+    userType: "Judge",
+    court: "1st JD Adult Treatment Court - Rio Arriba, NM",
+  },
+  {
+    userName: "Adam Flores",
+    userType: "Drug Court Coordinator",
+    court: "1st JD Adult Treatment Court - Rio Arriba, NM",
+  },
 ];

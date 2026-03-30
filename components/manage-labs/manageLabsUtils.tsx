@@ -56,7 +56,7 @@ export const createManageLabsColumns = (
           icon={PencilIcon}
           iconSize={16}
           aria-label="Edit"
-          className="text-primary"
+          className=""
           onClick={() => onAction("edit", row)}
         />
       </div>

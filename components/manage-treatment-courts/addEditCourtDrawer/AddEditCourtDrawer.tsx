@@ -126,7 +126,11 @@ export default function AddEditCourtDrawer({
               control={control}
               name="address2"
               render={({ field }) => (
-                <FormInput label="Address 2" placeholder="Address 2" {...field} />
+                <FormInput
+                  label="Address 2"
+                  placeholder="Address 2"
+                  {...field}
+                />
               )}
             />
 
@@ -289,7 +293,6 @@ export default function AddEditCourtDrawer({
         {/* ── Settings ──────────────────────────────────────────────────── */}
         <SectionCard title="Settings">
           <div className="flex flex-col gap-6">
-
             {/* App & Security */}
             <SubSection title="App & Security">
               <div className="grid grid-cols-3 gap-x-4 gap-y-4">
@@ -319,7 +322,9 @@ export default function AddEditCourtDrawer({
                   <Controller
                     control={control}
                     name="mfaType"
-                    rules={{ required: mfaEnabled ? "MFA Type is required" : false }}
+                    rules={{
+                      required: mfaEnabled ? "MFA Type is required" : false,
+                    }}
                     render={({ field }) => (
                       <FormSelect
                         label="MFA Type"
@@ -710,7 +715,6 @@ export default function AddEditCourtDrawer({
                 />
               </div>
             </SubSection>
-
           </div>
         </SectionCard>
       </form>

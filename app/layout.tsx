@@ -1,17 +1,12 @@
 import ContentMain from "@/components/layout-main/ContentMain";
 import NavbarMain from "@/components/layout-main/NavbarMain";
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
 import SidebarMain from "@/components/layout-main/sidebar-main/SidebarMain";
+import type { Metadata } from "next";
+import { Outfit } from "next/font/google";
+import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
 });
 
@@ -27,9 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${outfit.variable} antialiased`}>
         <div className="grid grid-cols-[80px_1fr]">
           <SidebarMain />
           <div className="grid grid-rows-[56px_calc(100vh-56px)]">

@@ -65,8 +65,8 @@
   --color-dims-primary-tint: var(--dims-primary-tint);
   --color-dims-red: var(--dims-red);
   --color-dims-red-light: var(--dims-red-light);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-outfit), sans-serif;
+  --font-mono: var(--font-outfit), sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -117,6 +117,7 @@
 body {
   background: var(--dims-bg-light);
   color: var(--dims-text-dark);
+  font-family: var(--font-outfit), sans-serif;
 }
 
 .dark {
@@ -158,6 +159,13 @@ body {
 button[data-radix-select-trigger] span[data-placeholder],
 button[data-radix-select-trigger] span[data-placeholder] > span {
   color: #9ca3af !important;
+}
+
+/* Remove focus outline on select triggers */
+button[data-radix-select-trigger]:focus,
+button[data-radix-select-trigger]:focus-visible {
+  outline: none !important;
+  box-shadow: none;
 }
 
 /* Scrollbar styles */

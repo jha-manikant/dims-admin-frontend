@@ -6,8 +6,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import type { TreatmentCourt } from "./addEditCourtDrawer/courtFormTypes";
 import { GavelIcon, PencilIcon } from "lucide-react";
+import type { TreatmentCourt } from "./addEditCourtDrawer/courtFormTypes";
 
 export type { TreatmentCourt };
 
@@ -52,7 +52,7 @@ export const createTreatmentCourtsColumns = (
                   icon={GavelIcon}
                   iconSize={16}
                   aria-label="Map Court with Judge(s)"
-                  className="text-primary"
+                  className=""
                   onClick={() => onAction("map-judge", row)}
                 />
               </TooltipTrigger>
@@ -64,7 +64,7 @@ export const createTreatmentCourtsColumns = (
                   icon={PencilIcon}
                   iconSize={16}
                   aria-label="Edit"
-                  className="text-primary"
+                  className=""
                   onClick={() => onAction("edit", row)}
                 />
               </TooltipTrigger>

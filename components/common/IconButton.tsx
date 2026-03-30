@@ -32,12 +32,12 @@ const IconButton = React.forwardRef<HTMLDivElement, IconButtonProps>(
             typeof icon.props.className === "string"
               ? icon.props.className
               : "",
-            iconClassName || (disabled ? "text-gray" : "text-primary")
+            iconClassName || (disabled ? "text-gray" : "text-dims-text-dark")
           ),
         })
       : React.createElement(icon, {
           className: cn(
-            iconClassName || (disabled ? "text-gray" : "text-primary")
+            iconClassName || (disabled ? "text-gray" : "text-dims-text-dark")
           ),
           strokeWidth: disabled ? 1.5 : 1.5,
           size: iconSize,
@@ -47,7 +47,7 @@ const IconButton = React.forwardRef<HTMLDivElement, IconButtonProps>(
       <div
         ref={ref}
         className={cn(
-          "bg-transparent cursor-pointer flex items-center justify-center p-2 hover:bg-white rounded-full ",
+          "bg-transparent cursor-pointer flex items-center justify-center p-2 hover:bg-white rounded-full hover:text-dims-primary [&:hover_svg]:text-dims-primary",
           className,
           disabled && "opacity-50 cursor-not-allowed"
         )}
