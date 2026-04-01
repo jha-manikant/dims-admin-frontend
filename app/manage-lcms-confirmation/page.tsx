@@ -1,10 +1,14 @@
 "use client";
-import ManageLCMSConfirmationDT from "@/components/manage-lcms-confirmation/ManageLCMSConfirmationDT";
 import PageHeader from "@/components/common/PageHeader";
+import ManageLCMSConfirmationDT from "@/components/manage-lcms-confirmation/ManageLCMSConfirmationDT";
+import AddEditLCMSLabDrawer from "@/components/manage-lcms-confirmation/addEditLCMSLabDrawer/AddEditLCMSLabDrawer";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
+import { useState } from "react";
 
 function ManageLCMSConfirmationPage() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   return (
     <div>
       <PageHeader
@@ -13,9 +17,7 @@ function ManageLCMSConfirmationPage() {
           <Button
             variant="default"
             key="add-lcms-lab"
-            onClick={() => {
-              alert("Add Lab");
-            }}
+            onClick={() => setDrawerOpen(true)}
           >
             <PlusIcon />
             Add Lab
@@ -23,6 +25,11 @@ function ManageLCMSConfirmationPage() {
         ]}
       />
       <ManageLCMSConfirmationDT />
+      <AddEditLCMSLabDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        mode="add"
+      />
     </div>
   );
 }

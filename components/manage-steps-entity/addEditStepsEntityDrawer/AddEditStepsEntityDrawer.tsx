@@ -149,7 +149,7 @@ function StepsModuleRow({ control }: StepsModuleRowProps) {
             />
           )}
         />
-        <span className="shrink-0 bg-teal-200 text-teal-900 px-3 py-1.5 rounded-sm font-medium text-xs whitespace-nowrap grow">
+        <span className="shrink-0 bg-dims-primary-tint text-dims-text-dark px-3 py-1.5 rounded-sm font-medium text-xs whitespace-nowrap grow">
           STEPs
         </span>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import IconButton from "@/components/common/IconButton";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import { useEffect } from "react";
@@ -43,7 +44,7 @@ export function SlideDialog({
       {/* Drawer */}
       <div
         className={cn(
-          "fixed top-0 right-0 h-full bg-white shadow-xl z-50 transition-transform duration-300 ease-in-out w-full flex flex-col",
+          "fixed top-0 right-0 h-full bg-white shadow-xl z-50 transition-transform duration-300 ease-in-out w-full flex flex-col rounded-tl-3xl",
           width,
           isOpen ? "translate-x-0" : "translate-x-full"
         )}
@@ -52,9 +53,12 @@ export function SlideDialog({
         {/* Header — 56px fixed */}
         <div className="flex-none flex items-center justify-between px-6 h-14 border-b">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} className="p-1 rounded hover:bg-gray-100">
-            <X size={20} />
-          </button>
+          <IconButton
+            icon={X}
+            iconSize={18}
+            onClick={onClose}
+            tooltip="Close"
+          />
         </div>
 
         {/* Scrollable content */}

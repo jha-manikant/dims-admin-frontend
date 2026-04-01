@@ -1,5 +1,6 @@
 "use client";
 
+import FormCheckbox from "@/components/common/form/FormCheckbox";
 import FormDateInput from "@/components/common/form/FormDateInput";
 import FormInput from "@/components/common/form/FormInput";
 import FormRadioGroup from "@/components/common/form/FormRadioGroup";
@@ -7,10 +8,15 @@ import FormSelect from "@/components/common/form/FormSelect";
 import FormTextarea from "@/components/common/form/FormTextarea";
 import { SlideDialog } from "@/components/common/SideDialog";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { cn } from "@/lib/utils";
+import {
+  DEFAULT_PERMISSION_ROLES,
+  FUNCTIONS_PERMISSIONS,
+  PAGE_PERMISSION_SECTIONS,
+} from "./permissionsConfig";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -36,6 +42,10 @@ export interface ManageUserFormValues {
   continuesInDropdowns: string;
   openSearchEnabled: string;
   sendWelcomeEmail: string;
+  // Step 2 — Login permissions (shown when canLoginSystem = "yes")
+  defaultPermission: string;
+  pagePermissions: Record<string, Record<string, boolean>>;
+  functionPermissions: Record<string, string>;
   // Step 3 — Courts
   selectedCourts: string[];
 }
@@ -243,6 +253,9 @@ const emptyDefaults: ManageUserFormValues = {
   continuesInDropdowns: "",
   openSearchEnabled: "",
   sendWelcomeEmail: "",
+  defaultPermission: "",
+  pagePermissions: {},
+  functionPermissions: {},
   selectedCourts: [],
 };
 
@@ -265,10 +278,13 @@ export default function AddEditUserDrawer({
     handleSubmit,
     reset,
     trigger,
+    watch,
     formState: { errors },
   } = useForm<ManageUserFormValues>({
     defaultValues: emptyDefaults,
   });
+
+  const canLoginSystem = watch("canLoginSystem");
 
   useEffect(() => {
     if (isOpen) {
@@ -318,7 +334,7 @@ export default function AddEditUserDrawer({
         </Button>
       )}
       {isLastStep ? (
-        <Button type="submit" form={formId}>
+        <Button type="button" onClick={handleSubmit(onSubmit)}>
           {mode === "add" ? "Finish" : "Update"}
         </Button>
       ) : (
@@ -338,13 +354,12 @@ export default function AddEditUserDrawer({
       footerActions={footerActions}
     >
       {/* Step indicator sits above the scrollable content area */}
-      <StepIndicator currentStep={currentStep} completedSteps={completedSteps} />
+      <StepIndicator
+        currentStep={currentStep}
+        completedSteps={completedSteps}
+      />
 
-      <form
-        id={formId}
-        onSubmit={handleSubmit(onSubmit)}
-        className="pt-6"
-      >
+      <form id={formId} onSubmit={(e) => e.preventDefault()} className="pt-6">
         {/* ── Step 1: User Details ── */}
         {currentStep === 1 && (
           <div className="flex flex-col gap-6">
@@ -540,10 +555,22 @@ export default function AddEditUserDrawer({
               {(
                 [
                   { name: "canUseNformApp", label: "Can user use Nform App?" },
-                  { name: "attendStaffing", label: "Is this User going to attend staffing or not?" },
-                  { name: "canLoginSystem", label: "Can user login into System?" },
-                  { name: "continuesInDropdowns", label: "User continues to appear in dropdowns?" },
-                  { name: "openSearchEnabled", label: "Is Open Search Enabled?" },
+                  {
+                    name: "attendStaffing",
+                    label: "Is this User going to attend staffing or not?",
+                  },
+                  {
+                    name: "canLoginSystem",
+                    label: "Can user login into System?",
+                  },
+                  {
+                    name: "continuesInDropdowns",
+                    label: "User continues to appear in dropdowns?",
+                  },
+                  {
+                    name: "openSearchEnabled",
+                    label: "Is Open Search Enabled?",
+                  },
                   { name: "sendWelcomeEmail", label: "Send Welcome Email?" },
                 ] as const
               ).map(({ name, label }) => (
@@ -553,7 +580,9 @@ export default function AddEditUserDrawer({
                   name={name}
                   render={({ field }) => (
                     <div className="w-full rounded-md border border-gray-200 px-4 py-3 flex items-center justify-between gap-4">
-                      <span className="text-sm text-gray-700 leading-snug">{label}</span>
+                      <span className="text-sm text-gray-700 leading-snug">
+                        {label}
+                      </span>
                       <FormRadioGroup
                         options={YES_NO}
                         value={field.value}
@@ -564,6 +593,128 @@ export default function AddEditUserDrawer({
                 />
               ))}
             </div>
+
+            {/* ── Login Permission Details (shown when canLoginSystem = yes) ── */}
+            {canLoginSystem === "yes" && (
+              <>
+                <hr className="border-gray-200" />
+
+                {/* Default Permission + Page Permission side by side */}
+                <div className="grid grid-cols-[280px_1fr] gap-6">
+                  {/* Left: Default Permission */}
+                  <div>
+                    <h4 className="text-sm font-semibold text-gray-800 mb-3">
+                      Default Permission
+                    </h4>
+                    <Controller
+                      control={control}
+                      name="defaultPermission"
+                      render={({ field }) => (
+                        <FormRadioGroup
+                          options={DEFAULT_PERMISSION_ROLES.map((r) => ({
+                            label: r,
+                            value: r,
+                          }))}
+                          value={field.value}
+                          onChange={field.onChange}
+                          inline={false}
+                        />
+                      )}
+                    />
+                  </div>
+
+                  {/* Right: Page Permission + Functions */}
+                  <div className="flex flex-col gap-6">
+                    <h4 className="text-sm font-semibold text-gray-800">
+                      Page Permission{" "}
+                      <span className="text-gray-400 font-normal text-xs">
+                        (Delete will automatically grant View permission)
+                      </span>
+                    </h4>
+
+                    {PAGE_PERMISSION_SECTIONS.map((section) => (
+                      <div key={section.title}>
+                        <div className="grid grid-cols-[1fr_60px_60px_60px_60px] bg-dims-primary text-white text-xs font-semibold rounded-t-md">
+                          <div className="px-3 py-2">{section.title}</div>
+                          <div className="px-2 py-2 text-center">View</div>
+                          <div className="px-2 py-2 text-center">Add</div>
+                          <div className="px-2 py-2 text-center">Edit</div>
+                          <div className="px-2 py-2 text-center">Delete</div>
+                        </div>
+                        {section.pages.map((entry, idx) => (
+                          <div
+                            key={entry.page}
+                            className={cn(
+                              "grid grid-cols-[1fr_60px_60px_60px_60px] items-center border-x border-b border-gray-200 text-sm",
+                              idx === 0 && "border-t-0",
+                              idx === section.pages.length - 1 && "rounded-b-md"
+                            )}
+                          >
+                            <div className="px-3 py-2 text-gray-700">
+                              {entry.page}
+                            </div>
+                            {(["view", "add", "edit", "delete"] as const).map(
+                              (action) => (
+                                <div
+                                  key={action}
+                                  className="flex justify-center py-2"
+                                >
+                                  {entry.actions.includes(action) ? (
+                                    <Controller
+                                      control={control}
+                                      name={`pagePermissions.${entry.page}.${action}`}
+                                      render={({ field }) => (
+                                        <FormCheckbox
+                                          checked={!!field.value}
+                                          onCheckedChange={field.onChange}
+                                        />
+                                      )}
+                                    />
+                                  ) : null}
+                                </div>
+                              )
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+
+                    {/* Functions */}
+                    <div>
+                      <div className="grid grid-cols-[1fr_120px] bg-dims-primary text-white text-xs font-semibold rounded-t-md">
+                        <div className="px-3 py-2">Functions</div>
+                        <div className="px-2 py-2 text-center">Permission</div>
+                      </div>
+                      {FUNCTIONS_PERMISSIONS.map((fn, idx) => (
+                        <div
+                          key={fn}
+                          className={cn(
+                            "grid grid-cols-[1fr_120px] items-center border-x border-b border-gray-200 text-sm",
+                            idx === FUNCTIONS_PERMISSIONS.length - 1 &&
+                              "rounded-b-md"
+                          )}
+                        >
+                          <div className="px-3 py-2 text-gray-700">{fn}</div>
+                          <div className="flex justify-center py-2">
+                            <Controller
+                              control={control}
+                              name={`functionPermissions.${fn}`}
+                              render={({ field }) => (
+                                <FormRadioGroup
+                                  options={YES_NO}
+                                  value={field.value || "no"}
+                                  onChange={field.onChange}
+                                />
+                              )}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -606,30 +757,12 @@ export default function AddEditUserDrawer({
                     {filtered.map((court) => {
                       const checked = (field.value ?? []).includes(court);
                       return (
-                        <label
+                        <FormCheckbox
                           key={court}
-                          className="flex items-center gap-3 cursor-pointer group"
-                        >
-                          <div
-                            onClick={() => toggleCourt(court)}
-                            className={cn(
-                              "h-5 w-5 shrink-0 rounded-sm border-2 flex items-center justify-center transition-colors cursor-pointer",
-                              checked
-                                ? "bg-dims-primary border-dims-primary"
-                                : "bg-white border-gray-300 group-hover:border-dims-primary"
-                            )}
-                          >
-                            {checked && (
-                              <Check className="h-3 w-3 text-white" />
-                            )}
-                          </div>
-                          <span
-                            className="text-sm text-gray-700 leading-tight"
-                            onClick={() => toggleCourt(court)}
-                          >
-                            {court}
-                          </span>
-                        </label>
+                          label={court}
+                          checked={checked}
+                          onCheckedChange={() => toggleCourt(court)}
+                        />
                       );
                     })}
                   </div>

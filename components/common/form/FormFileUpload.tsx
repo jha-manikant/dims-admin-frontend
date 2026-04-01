@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { UploadIcon, XIcon } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface FormFileUploadProps {
   label: string;
@@ -24,6 +24,28 @@ export default function FormFileUpload({
   className,
 }: FormFileUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  // Clean up object URL on unmount
+  useEffect(() => {
+    return () => {
+      setPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
+    };
+  }, []);
+
+  const handleFileChange = (file: File | null) => {
+    setPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      if (file && file.type.startsWith("image/")) {
+        return URL.createObjectURL(file);
+      }
+      return null;
+    });
+    onChange(file);
+  };
 
   return (
     <div className="flex flex-col gap-1">
@@ -44,7 +66,7 @@ export default function FormFileUpload({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex items-center gap-2 px-3 h-full flex-1 text-left hover:bg-gray-50 transition"
+          className="flex items-center gap-2 px-3 h-full flex-1 min-w-0 text-left hover:bg-gray-50 transition"
         >
           <UploadIcon size={14} className="shrink-0 text-gray-400" />
           <span
@@ -61,10 +83,10 @@ export default function FormFileUpload({
           <button
             type="button"
             onClick={() => {
-              onChange(null);
+              handleFileChange(null);
               if (inputRef.current) inputRef.current.value = "";
             }}
-            className="px-2 h-full flex items-center text-gray-400 hover:text-gray-700 border-l"
+            className="px-2 h-full shrink-0 flex items-center text-gray-400 hover:text-gray-700 border-l"
             aria-label="Remove file"
           >
             <XIcon size={14} />
@@ -77,8 +99,18 @@ export default function FormFileUpload({
         type="file"
         accept={accept}
         className="hidden"
-        onChange={(e) => onChange(e.target.files?.[0] ?? null)}
+        onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
       />
+
+      {preview && (
+        <div className="mt-2 rounded-md border border-gray-200 p-2 inline-flex items-center justify-center bg-gray-50 w-fit">
+          <img
+            src={preview}
+            alt={`${label} preview`}
+            className="max-h-24 max-w-full object-contain rounded"
+          />
+        </div>
+      )}
 
       {error && <span className="text-xs text-red-500">{error}</span>}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import FormCheckbox from "@/components/common/form/FormCheckbox";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
@@ -78,48 +79,21 @@ export function TransferList({
             <p className="text-sm text-gray-400 p-3">No items available</p>
           ) : (
             filteredAvailable.map((item) => (
-              <label
+              <div
                 key={item.id}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-b-0",
+                  "flex items-center px-3 py-2 border-b border-gray-100 last:border-b-0",
                   checkedAvailable.has(item.id) && "bg-primary/5"
                 )}
               >
-                <span
-                  className={cn(
-                    "w-4 h-4 rounded-sm border-2 flex-shrink-0 flex items-center justify-center",
-                    checkedAvailable.has(item.id)
-                      ? "bg-primary border-primary"
-                      : "border-gray-300"
-                  )}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    toggleCheck(
-                      item.id,
-                      checkedAvailable,
-                      setCheckedAvailable
-                    );
-                  }}
-                >
-                  {checkedAvailable.has(item.id) && (
-                    <svg
-                      width="10"
-                      height="8"
-                      viewBox="0 0 10 8"
-                      fill="none"
-                    >
-                      <path
-                        d="M1 4L3.5 6.5L9 1"
-                        stroke="white"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </span>
-                <span className="text-sm">{item.label}</span>
-              </label>
+                <FormCheckbox
+                  label={item.label}
+                  checked={checkedAvailable.has(item.id)}
+                  onCheckedChange={() =>
+                    toggleCheck(item.id, checkedAvailable, setCheckedAvailable)
+                  }
+                />
+              </div>
             ))
           )}
         </div>
@@ -161,48 +135,21 @@ export function TransferList({
             <p className="text-sm text-gray-400 p-3">No items selected</p>
           ) : (
             selectedItems.map((item) => (
-              <label
+              <div
                 key={item.id}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50 border-b border-gray-100 last:border-b-0",
+                  "flex items-center px-3 py-2 border-b border-gray-100 last:border-b-0",
                   checkedSelected.has(item.id) && "bg-primary/5"
                 )}
               >
-                <span
-                  className={cn(
-                    "w-4 h-4 rounded-sm border-2 flex-shrink-0 flex items-center justify-center",
-                    checkedSelected.has(item.id)
-                      ? "bg-primary border-primary"
-                      : "border-gray-300"
-                  )}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    toggleCheck(
-                      item.id,
-                      checkedSelected,
-                      setCheckedSelected
-                    );
-                  }}
-                >
-                  {checkedSelected.has(item.id) && (
-                    <svg
-                      width="10"
-                      height="8"
-                      viewBox="0 0 10 8"
-                      fill="none"
-                    >
-                      <path
-                        d="M1 4L3.5 6.5L9 1"
-                        stroke="white"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </span>
-                <span className="text-sm">{item.label}</span>
-              </label>
+                <FormCheckbox
+                  label={item.label}
+                  checked={checkedSelected.has(item.id)}
+                  onCheckedChange={() =>
+                    toggleCheck(item.id, checkedSelected, setCheckedSelected)
+                  }
+                />
+              </div>
             ))
           )}
         </div>

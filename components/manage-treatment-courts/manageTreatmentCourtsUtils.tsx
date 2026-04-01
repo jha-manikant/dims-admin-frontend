@@ -1,11 +1,5 @@
 import { Column } from "@/components/common/data-table/types";
 import IconButton from "@/components/common/IconButton";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { GavelIcon, PencilIcon } from "lucide-react";
 import type { TreatmentCourt } from "./addEditCourtDrawer/courtFormTypes";
 
@@ -44,34 +38,20 @@ export const createTreatmentCourtsColumns = (
     minWidth: "120px",
     render: (_value: unknown, row: TreatmentCourt) => {
       return (
-        <TooltipProvider>
-          <div className="flex items-center gap-2">
-            <Tooltip>
-              <TooltipTrigger className="rounded-full">
-                <IconButton
-                  icon={GavelIcon}
-                  iconSize={16}
-                  aria-label="Map Court with Judge(s)"
-                  className=""
-                  onClick={() => onAction("map-judge", row)}
-                />
-              </TooltipTrigger>
-              <TooltipContent>Map Court with Judge(s)</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger className="rounded-full">
-                <IconButton
-                  icon={PencilIcon}
-                  iconSize={16}
-                  aria-label="Edit"
-                  className=""
-                  onClick={() => onAction("edit", row)}
-                />
-              </TooltipTrigger>
-              <TooltipContent>Edit</TooltipContent>
-            </Tooltip>
-          </div>
-        </TooltipProvider>
+        <div className="flex items-center gap-2">
+          <IconButton
+            icon={GavelIcon}
+            iconSize={16}
+            tooltip="Map Court with Judge(s)"
+            onClick={() => onAction("map-judge", row)}
+          />
+          <IconButton
+            icon={PencilIcon}
+            iconSize={16}
+            tooltip="Edit"
+            onClick={() => onAction("edit", row)}
+          />
+        </div>
       );
     },
   },

@@ -166,10 +166,10 @@ interface ModuleRowProps {
 }
 
 function ModuleRow({ index, moduleName, control }: ModuleRowProps) {
-  const enabled = useWatch({
+  const enabled = !!useWatch({
     control,
     name: `modules.${index}.enabled` as never,
-  }) as boolean;
+  });
 
   return (
     <>
@@ -185,7 +185,7 @@ function ModuleRow({ index, moduleName, control }: ModuleRowProps) {
             />
           )}
         />
-        <span className="shrink-0 bg-teal-200 text-teal-900 px-3 py-1.5 rounded-sm font-medium text-xs whitespace-nowrap grow">
+        <span className="shrink-0 bg-dims-primary-tint text-dims-text-dark px-3 py-1.5 rounded-sm font-medium text-xs whitespace-nowrap grow">
           {moduleName}
         </span>
       </div>
