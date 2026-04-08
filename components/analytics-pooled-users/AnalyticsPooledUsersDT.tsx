@@ -1,8 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { DataTable } from "@/components/common/data-table/DataTable";
-import type { Column } from "@/components/common/data-table/types";
 import {
   analyticsPooledUsersDummyData,
   createAnalyticsPooledUsersColumns,
@@ -10,8 +7,12 @@ import {
   PooledUser,
   STATUS_OPTIONS,
 } from "@/components/analytics-pooled-users/analyticsPooledUsersUtils";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { DataTable } from "@/components/common/data-table/DataTable";
+import type { Column } from "@/components/common/data-table/types";
 import FormSelect from "@/components/common/form/FormSelect";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 interface AnalyticsPooledUsersDTProps {
   onEdit: (row: PooledUser) => void;
@@ -21,10 +22,13 @@ function AnalyticsPooledUsersDT({ onEdit }: AnalyticsPooledUsersDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(
+    null
+  );
   const [search, setSearch] = useState("");
   const [licenseFilter, setLicenseFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [pendingDelete, setPendingDelete] = useState<PooledUser | null>(null);
 
   const handleSort = (columnKey: string, direction: "asc" | "desc" | null) => {
     setSortColumn(columnKey);
@@ -33,6 +37,14 @@ function AnalyticsPooledUsersDT({ onEdit }: AnalyticsPooledUsersDTProps) {
 
   const handleColumnAction = (action: string, row: PooledUser) => {
     if (action === "edit") onEdit(row);
+    else if (action === "delete") setPendingDelete(row);
+  };
+
+  const handleConfirmDelete = () => {
+    if (pendingDelete) {
+      console.log("Delete pooled user:", pendingDelete);
+    }
+    setPendingDelete(null);
   };
 
   const handleClearFilters = () => {
@@ -48,15 +60,16 @@ function AnalyticsPooledUsersDT({ onEdit }: AnalyticsPooledUsersDTProps) {
       row.licenseCode.toLowerCase().includes(search.toLowerCase());
     const matchesLicense =
       licenseFilter === "all" || row.licenseCode === licenseFilter;
-    const matchesStatus =
-      statusFilter === "all" || row.status === statusFilter;
+    const matchesStatus = statusFilter === "all" || row.status === statusFilter;
     return matchesSearch && matchesLicense && matchesStatus;
   });
 
   const filterBar = (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold text-dims-text-dark">Search:</span>
+        <span className="text-sm font-semibold text-dims-text-dark">
+          Search:
+        </span>
         <input
           type="text"
           value={search}
@@ -70,7 +83,9 @@ function AnalyticsPooledUsersDT({ onEdit }: AnalyticsPooledUsersDTProps) {
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold text-dims-text-dark">License Code:</span>
+        <span className="text-sm font-semibold text-dims-text-dark">
+          License Code:
+        </span>
         <div className="w-44">
           <FormSelect
             options={LICENSE_CODE_OPTIONS}
@@ -85,7 +100,9 @@ function AnalyticsPooledUsersDT({ onEdit }: AnalyticsPooledUsersDTProps) {
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold text-dims-text-dark">Status:</span>
+        <span className="text-sm font-semibold text-dims-text-dark">
+          Status:
+        </span>
         <div className="w-36">
           <FormSelect
             options={STATUS_OPTIONS}
@@ -106,29 +123,42 @@ function AnalyticsPooledUsersDT({ onEdit }: AnalyticsPooledUsersDTProps) {
   );
 
   return (
-    <DataTable
-      title={`${filteredData.length} Pooled Users`}
-      selectedItemName="Pooled User"
-      columns={
-        createAnalyticsPooledUsersColumns(
-          handleColumnAction
-        ) as unknown as Column<Record<string, unknown>>[]
-      }
-      data={filteredData as unknown as Record<string, unknown>[]}
-      showActions={false}
-      showCheckbox={false}
-      onSort={handleSort}
-      sortColumn={sortColumn}
-      sortDirection={sortDirection}
-      onRowAction={() => {}}
-      itemsPerPage={itemsPerPage}
-      currentPage={currentPage}
-      totalItems={filteredData.length}
-      onPageChange={setCurrentPage}
-      onItemsPerPageChange={setItemsPerPage}
-      onSearch={() => {}}
-      actionTop={[filterBar]}
-    />
+    <>
+      <DataTable
+        title={`${filteredData.length} Pooled Users`}
+        selectedItemName="Pooled User"
+        columns={
+          createAnalyticsPooledUsersColumns(
+            handleColumnAction
+          ) as unknown as Column<Record<string, unknown>>[]
+        }
+        data={filteredData as unknown as Record<string, unknown>[]}
+        showActions={false}
+        showCheckbox={false}
+        onSort={handleSort}
+        sortColumn={sortColumn}
+        sortDirection={sortDirection}
+        onRowAction={() => {}}
+        itemsPerPage={itemsPerPage}
+        currentPage={currentPage}
+        totalItems={filteredData.length}
+        onPageChange={setCurrentPage}
+        onItemsPerPageChange={setItemsPerPage}
+        onSearch={() => {}}
+        actionTop={[filterBar]}
+      />
+
+      <ConfirmDialog
+        isOpen={pendingDelete !== null}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Pooled User"
+        description="Are you sure you want to delete/deactivate this pooled user?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        variant="destructive"
+      />
+    </>
   );
 }
 

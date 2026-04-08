@@ -4,6 +4,7 @@ import FormInput from "@/components/common/form/FormInput";
 import FormSelect from "@/components/common/form/FormSelect";
 import { SlideDialog } from "@/components/common/SideDialog";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -91,6 +92,7 @@ export default function AddEditLCMSLabDrawer({
   defaultValues,
   mode,
 }: Props) {
+  const router = useRouter();
   const {
     control,
     handleSubmit,
@@ -113,7 +115,20 @@ export default function AddEditLCMSLabDrawer({
 
   const onSubmit = (data: LCMSLabFormValues) => {
     console.log("Submitted:", data);
+    // After saving, navigate to the lab details page so the user can fill
+    // out billing/shipping/contacts/etc. We use a slug derived from the
+    // business name for now since this drawer doesn't yet have a real id.
+    const labId =
+      (defaultValues as { id?: string } | undefined)?.id ??
+      data.businessName
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, "-")
+        .replace(/[^a-z0-9-]/g, "");
     handleClose();
+    if (labId) {
+      router.push(`/manage-lcms-confirmation/${labId}`);
+    }
   };
 
   return (
@@ -128,7 +143,7 @@ export default function AddEditLCMSLabDrawer({
             Cancel
           </Button>
           <Button type="button" onClick={handleSubmit(onSubmit)}>
-            {mode === "add" ? "Save" : "Update"}
+            {mode === "add" ? "Save & Next" : "Update"}
           </Button>
         </>
       }

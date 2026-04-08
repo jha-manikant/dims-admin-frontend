@@ -1,5 +1,6 @@
 import { Column } from "@/components/common/data-table/types";
 import IconButton from "@/components/common/IconButton";
+import StatusChip from "@/components/common/StatusChip";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 
 export interface PooledUser {
@@ -33,17 +34,12 @@ export const createAnalyticsPooledUsersColumns = (
     searchable: false,
     minWidth: "120px",
     render: (value: unknown) => {
-      const isActive = value === "Active";
+      const label = String(value);
       return (
-        <span
-          className={
-            isActive
-              ? "text-sm font-semibold text-emerald-600"
-              : "text-sm font-semibold text-gray-400"
-          }
-        >
-          {String(value)}
-        </span>
+        <StatusChip
+          label={label}
+          color={label === "Active" ? "teal" : "gray"}
+        />
       );
     },
   },
@@ -62,18 +58,18 @@ export const createAnalyticsPooledUsersColumns = (
     width: "120px",
     minWidth: "120px",
     render: (_value: unknown, row: PooledUser) => (
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-2">
         <IconButton
           icon={PencilIcon}
           iconSize={15}
-          aria-label="Edit"
+          tooltip="Edit"
           onClick={() => onAction("edit", row)}
         />
         <IconButton
           icon={Trash2Icon}
           iconSize={15}
-          aria-label="Delete"
-          className="text-dims-red hover:bg-dims-red-light"
+          tooltip="Delete"
+          color="red"
           onClick={() => onAction("delete", row)}
         />
       </div>
