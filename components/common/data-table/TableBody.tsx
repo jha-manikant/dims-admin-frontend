@@ -88,8 +88,8 @@ export function TableBody<T extends Record<string, unknown>>({
                   <label className="relative inline-flex items-center justify-center cursor-pointer h-5 w-5">
                     <Checkbox
                       checked={isSelected}
-                      onChange={(e) =>
-                        onRowSelect?.(row, rowIndex, e.target.checked)
+                      onCheckedChange={(checked) =>
+                        onRowSelect?.(row, rowIndex, checked === true)
                       }
                       className={cn(
                         "cursor-pointer appearance-none h-3.5 w-3.5 rounded border-2 relative z-0 focus:ring-0 focus:ring-offset-0",

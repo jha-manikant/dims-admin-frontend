@@ -8,6 +8,7 @@ import {
   Building2,
   UserCog,
   Shield,
+  ShieldCheck,
   ArrowRightLeft,
   CheckCircle2,
   BarChart3,
@@ -103,5 +104,19 @@ export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
     label: "Analytics Sessions",
     icon: BarChart3,
     href: "/analytics-sessions",
+  },
+  {
+    id: 15,
+    label: "Admin Users",
+    icon: UserCog,
+    href: "/admin/users",
+    requiredPermission: "Users.View",
+  },
+  {
+    id: 16,
+    label: "Roles & Permissions",
+    icon: ShieldCheck,
+    href: "/admin/roles",
+    requiredPermission: "Roles.View",
   },
 ];

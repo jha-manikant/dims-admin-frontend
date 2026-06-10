@@ -8,8 +8,8 @@ export interface ManageRole {
 
 export const createManageRolesColumns = (
   onEdit: (row: ManageRole) => void
-): Column<unknown>[] =>
-  [
+): Column<Record<string, unknown>>[] => {
+  const columns: Column<ManageRole>[] = [
     {
       key: "role",
       header: "Role",
@@ -26,13 +26,15 @@ export const createManageRolesColumns = (
       render: (_, row) => (
         <IconButton
           icon={<PencilIcon size={15} />}
-          onClick={() => onEdit(row as ManageRole)}
-          title="Edit"
+          onClick={() => onEdit(row)}
+          tooltip="Edit"
           className="w-fit"
         />
       ),
     },
-  ] as unknown as Column<Record<string, unknown>>[];
+  ];
+  return columns as unknown as Column<Record<string, unknown>>[];
+};
 
 export const manageRolesDummyData: ManageRole[] = [
   { role: "Attorney" },

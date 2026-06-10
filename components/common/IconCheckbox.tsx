@@ -12,7 +12,7 @@ export interface IconCheckboxProps extends CheckboxBaseProps {
 }
 
 export const IconCheckbox = React.forwardRef<
-  HTMLInputElement,
+  React.ComponentRef<typeof Checkbox>,
   IconCheckboxProps
 >(
   (
@@ -27,7 +27,10 @@ export const IconCheckbox = React.forwardRef<
     ref
   ) => {
     const ariaChecked =
-      ariaCheckedProp ?? (isIndeterminate ? "mixed" : checked);
+      ariaCheckedProp ??
+      (isIndeterminate || checked === "indeterminate"
+        ? "mixed"
+        : Boolean(checked));
 
     const shouldHighlight = Boolean(checked) || isIndeterminate;
     const showCheckIcon = Boolean(checked) && !isIndeterminate;

@@ -31,17 +31,19 @@ function ManageRolesDT({ onEdit }: ManageRolesDTProps) {
 
   return (
     <div>
-      <DataTable
+      <DataTable<Record<string, unknown>>
         title={`${manageRolesDummyData.length} Roles`}
         selectedItemName="Role"
         columns={createManageRolesColumns(onEdit)}
-        data={manageRolesDummyData}
+        data={manageRolesDummyData as unknown as Record<string, unknown>[]}
         showActions={false}
         onSort={handleSort}
         sortColumn={sortColumn}
         showCheckbox={false}
         sortDirection={sortDirection}
-        onRowAction={(action) => handleColumnAction(action, {} as ManageRole)}
+        onRowAction={(row, action) =>
+          handleColumnAction(action, row as unknown as ManageRole)
+        }
         itemsPerPage={itemsPerPage}
         currentPage={currentPage}
         totalItems={manageRolesDummyData.length}

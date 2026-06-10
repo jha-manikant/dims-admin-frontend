@@ -8,4 +8,6 @@ export interface ISidebarMainMenuItem {
   label: string;
   icon: IconType;
   href: string;
+  /** When set, the item is only shown if the user holds this permission key. */
+  requiredPermission?: string;
 }

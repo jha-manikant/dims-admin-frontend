@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Column, PinDirection } from "./types";
 import { getColumnWidth } from "@/utils/columnWidth";
+import { cn } from "@/lib/utils";
 import { SkeletonBar } from "./SkeletonBar";
 
 export { SkeletonBar } from "./SkeletonBar";

@@ -1,7 +1,6 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { Check, Minus } from "lucide-react";
-import * as React from "react";
 
 export interface HeaderCheckboxProps {
   selectAll: boolean;
@@ -16,10 +15,6 @@ export function HeaderCheckbox({
   onSelectAll,
   disabled,
 }: HeaderCheckboxProps) {
-  const ref = React.useRef<HTMLInputElement>(null);
-  React.useEffect(() => {
-    if (ref.current) ref.current.indeterminate = indeterminate;
-  }, [indeterminate]);
   const isChecked = selectAll;
   const showIndeterminate = indeterminate && !selectAll;
   return (
@@ -30,9 +25,10 @@ export function HeaderCheckbox({
       )}
     >
       <Checkbox
-        ref={ref}
-        checked={isChecked}
-        onChange={(e) => !disabled && onSelectAll?.(e.target.checked)}
+        checked={showIndeterminate ? "indeterminate" : isChecked}
+        onCheckedChange={(checked) =>
+          !disabled && onSelectAll?.(checked === true)
+        }
         disabled={disabled}
         className={cn(
           "appearance-none h-3.5 w-3.5 rounded border-2 relative z-0 focus:ring-0 focus:ring-offset-0",
