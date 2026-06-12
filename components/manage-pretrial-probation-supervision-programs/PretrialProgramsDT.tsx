@@ -11,9 +11,10 @@ import type { Column } from "../common/data-table/types";
 
 interface IPretrialProgramsDTProps {
   onEdit: (program: PretrialProgram) => void;
+  canEdit: boolean;
 }
 
-function PretrialProgramsDT({ onEdit }: IPretrialProgramsDTProps) {
+function PretrialProgramsDT({ onEdit, canEdit }: IPretrialProgramsDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -38,9 +39,9 @@ function PretrialProgramsDT({ onEdit }: IPretrialProgramsDTProps) {
         title={`${pretrialProgramsDummyData.length} Programs`}
         selectedItemName="Program"
         columns={
-          createPretrialProgramsColumns(
-            handleColumnAction
-          ) as unknown as Column<Record<string, unknown>>[]
+          createPretrialProgramsColumns(handleColumnAction, {
+            canEdit,
+          }) as unknown as Column<Record<string, unknown>>[]
         }
         data={pretrialProgramsDummyData as unknown as Record<string, unknown>[]}
         showActions={false}

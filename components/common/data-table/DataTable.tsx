@@ -292,7 +292,7 @@ export function DataTable<T extends Record<string, unknown>>({
                       showCheckbox={showCheckbox}
                       showActions={showActions && !hasActionsColumn && !isEmpty}
                       pinnedState={pinnedState}
-                      rowCount={itemsPerPage}
+                      rowCount={10}
                       leftOffsets={leftOffsets}
                       rightOffsets={rightOffsets}
                     />

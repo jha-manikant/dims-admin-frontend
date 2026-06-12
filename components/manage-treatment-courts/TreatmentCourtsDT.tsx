@@ -5,13 +5,16 @@ import {
 } from "@/components/manage-treatment-courts/manageTreatmentCourtsUtils";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
+import type { Column } from "../common/data-table/types";
 
 interface Props {
   onEdit: (court: TreatmentCourt) => void;
   onMapJudge: (court: TreatmentCourt) => void;
+  canEdit?: boolean;
+  canMapJudge?: boolean;
 }
 
-function TreatmentCourtsDT({ onEdit, onMapJudge }: Props) {
+function TreatmentCourtsDT({ onEdit, onMapJudge, canEdit, canMapJudge }: Props) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -37,8 +40,12 @@ function TreatmentCourtsDT({ onEdit, onMapJudge }: Props) {
       <DataTable
         title={`${treatmentCourtsDummyData.length} Courts`}
         selectedItemName="Court"
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        columns={createTreatmentCourtsColumns(handleRowAction) as any}
+        columns={
+          createTreatmentCourtsColumns(handleRowAction, {
+            canEdit,
+            canMapJudge,
+          }) as unknown as Column<Record<string, unknown>>[]
+        }
         data={treatmentCourtsDummyData as unknown as Record<string, unknown>[]}
         showActions={false}
         onSort={handleSort}

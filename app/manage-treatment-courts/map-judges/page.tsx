@@ -1,11 +1,14 @@
 "use client";
 
+import NoAccessCard from "@/components/auth/NoAccessCard";
 import PageHeader from "@/components/common/PageHeader";
 import {
   TransferList,
   type TransferListItem,
 } from "@/components/common/TransferList";
 import { Button } from "@/components/ui/button";
+import { useHasPermission } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { ArrowLeft } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -28,6 +31,7 @@ function MapJudgesPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const courtName = searchParams.get("court") ?? "";
+  const canMapJudges = useHasPermission(PERMISSIONS.TreatmentCourtsMapJudges);
   const [selectedJudges, setSelectedJudges] =
     useState<TransferListItem[]>(initialSelected);
 
@@ -35,6 +39,8 @@ function MapJudgesPage() {
     // TODO: API call to save judge mappings
     console.log("Saving judges for court:", courtName, selectedJudges);
   };
+
+  if (!canMapJudges) return <NoAccessCard />;
 
   return (
     <div>

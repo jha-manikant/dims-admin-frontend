@@ -8,8 +8,13 @@ export interface StepsUser {
   entity: string;
 }
 
+export interface ManageStepsUsersColumnPerms {
+  canEdit?: boolean;
+}
+
 export const createManageStepsUsersColumns = (
-  onAction: (action: string, row: StepsUser) => void
+  onAction: (action: string, row: StepsUser) => void,
+  perms: ManageStepsUsersColumnPerms = {}
 ): Column<StepsUser>[] => [
   {
     key: "name",
@@ -32,27 +37,30 @@ export const createManageStepsUsersColumns = (
     searchable: true,
     minWidth: "250px",
   },
-  {
-    key: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    width: "100px",
-    minWidth: "100px",
-    render: (_value: unknown, row: StepsUser) => {
-      return (
-        <div className="flex items-center justify-center">
-          <IconButton
-            icon={PencilIcon}
-            iconSize={16}
-            aria-label="Edit"
-            className="text-primary"
-            onClick={() => onAction("edit", row)}
-          />
-        </div>
-      );
-    },
-  },
+  ...(perms.canEdit
+    ? ([
+        {
+          key: "actions",
+          header: "Actions",
+          sortable: false,
+          searchable: false,
+          width: "100px",
+          minWidth: "100px",
+          render: (_value: unknown, row: StepsUser) => {
+            return (
+              <div className="flex items-center justify-center">
+                <IconButton
+                  icon={PencilIcon}
+                  iconSize={16}
+                  aria-label="Edit"
+                  onClick={() => onAction("edit", row)}
+                />
+              </div>
+            );
+          },
+        },
+      ] as Column<StepsUser>[])
+    : []),
 ];
 
 export const manageStepsUsersDummyData: StepsUser[] = [

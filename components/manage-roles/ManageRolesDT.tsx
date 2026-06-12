@@ -10,9 +10,10 @@ import { DataTable } from "../common/data-table/DataTable";
 
 interface ManageRolesDTProps {
   onEdit: (row: ManageRole) => void;
+  canEdit: boolean;
 }
 
-function ManageRolesDT({ onEdit }: ManageRolesDTProps) {
+function ManageRolesDT({ onEdit, canEdit }: ManageRolesDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -34,7 +35,7 @@ function ManageRolesDT({ onEdit }: ManageRolesDTProps) {
       <DataTable<Record<string, unknown>>
         title={`${manageRolesDummyData.length} Roles`}
         selectedItemName="Role"
-        columns={createManageRolesColumns(onEdit)}
+        columns={createManageRolesColumns(onEdit, { canEdit })}
         data={manageRolesDummyData as unknown as Record<string, unknown>[]}
         showActions={false}
         onSort={handleSort}

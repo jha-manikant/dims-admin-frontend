@@ -10,8 +10,14 @@ export interface PooledUser {
   createdDate: string;
 }
 
+export interface AnalyticsPooledUsersColumnPerms {
+  canEdit?: boolean;
+  canDelete?: boolean;
+}
+
 export const createAnalyticsPooledUsersColumns = (
-  onAction: (action: string, row: PooledUser) => void
+  onAction: (action: string, row: PooledUser) => void,
+  perms: AnalyticsPooledUsersColumnPerms = {}
 ): Column<PooledUser>[] => [
   {
     key: "userName",
@@ -50,31 +56,39 @@ export const createAnalyticsPooledUsersColumns = (
     searchable: false,
     minWidth: "180px",
   },
-  {
-    key: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    width: "120px",
-    minWidth: "120px",
-    render: (_value: unknown, row: PooledUser) => (
-      <div className="flex items-center gap-2">
-        <IconButton
-          icon={PencilIcon}
-          iconSize={15}
-          tooltip="Edit"
-          onClick={() => onAction("edit", row)}
-        />
-        <IconButton
-          icon={Trash2Icon}
-          iconSize={15}
-          tooltip="Delete"
-          color="red"
-          onClick={() => onAction("delete", row)}
-        />
-      </div>
-    ),
-  },
+  ...(perms.canEdit || perms.canDelete
+    ? ([
+        {
+          key: "actions",
+          header: "Actions",
+          sortable: false,
+          searchable: false,
+          width: "120px",
+          minWidth: "120px",
+          render: (_value: unknown, row: PooledUser) => (
+            <div className="flex items-center gap-2">
+              {perms.canEdit && (
+                <IconButton
+                  icon={PencilIcon}
+                  iconSize={16}
+                  tooltip="Edit"
+                  onClick={() => onAction("edit", row)}
+                />
+              )}
+              {perms.canDelete && (
+                <IconButton
+                  icon={Trash2Icon}
+                  iconSize={16}
+                  tooltip="Delete"
+                  color="red"
+                  onClick={() => onAction("delete", row)}
+                />
+              )}
+            </div>
+          ),
+        },
+      ] as Column<PooledUser>[])
+    : []),
 ];
 
 export const analyticsPooledUsersDummyData: PooledUser[] = [

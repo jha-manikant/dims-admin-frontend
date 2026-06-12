@@ -30,6 +30,18 @@ const buttonVariants = cva(
         "icon-sm": "size-8",
         "icon-lg": "size-10",
       },
+      // Solid status colors. When set, overrides the variant's background — use
+      // for buttons that should track a status (e.g. StatusCard's primary action).
+      tone: {
+        teal: "bg-dims-primary text-white hover:bg-dims-primary/90",
+        red: "bg-red-600 text-white hover:bg-red-600/90 focus-visible:ring-red-600/20",
+        yellow:
+          "bg-amber-500 text-white hover:bg-amber-500/90 focus-visible:ring-amber-500/20",
+        blue: "bg-blue-600 text-white hover:bg-blue-600/90 focus-visible:ring-blue-600/20",
+        black:
+          "bg-gray-900 text-white hover:bg-gray-900/90 focus-visible:ring-gray-900/20",
+        gray: "bg-gray-500 text-white hover:bg-gray-500/90 focus-visible:ring-gray-500/20",
+      },
     },
     defaultVariants: {
       variant: "default",
@@ -42,6 +54,7 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  tone,
   asChild = false,
   ...props
 }: React.ComponentProps<"button"> &
@@ -55,7 +68,7 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, tone, className }))}
       {...props}
     />
   );

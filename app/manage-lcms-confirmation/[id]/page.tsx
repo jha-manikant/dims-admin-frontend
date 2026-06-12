@@ -1,5 +1,6 @@
 "use client";
 
+import NoAccessCard from "@/components/auth/NoAccessCard";
 import PageHeader from "@/components/common/PageHeader";
 import PillTabs from "@/components/common/PillTabs";
 import AssaysTab from "@/components/manage-lcms-confirmation/labDetails/assays/AssaysTab";
@@ -13,6 +14,8 @@ import PanelPricingTab from "@/components/manage-lcms-confirmation/labDetails/pa
 import PanelsTab from "@/components/manage-lcms-confirmation/labDetails/panels/PanelsTab";
 import ShippingAddressTab from "@/components/manage-lcms-confirmation/labDetails/shippingAddress/ShippingAddressTab";
 import { Button } from "@/components/ui/button";
+import { useHasPermission } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { ArrowLeftIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -28,10 +31,13 @@ const TAB_COMPONENTS: Record<LabDetailTabKey, React.ComponentType> = {
 
 export default function LabDetailsPage() {
   const router = useRouter();
+  const canView = useHasPermission(PERMISSIONS.LcmsLabsView);
   const [activeTab, setActiveTab] =
     useState<LabDetailTabKey>("billing-address");
 
   const ActiveTabComponent = TAB_COMPONENTS[activeTab];
+
+  if (!canView) return <NoAccessCard />;
 
   return (
     <div>

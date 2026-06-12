@@ -1,5 +1,6 @@
 "use client";
 
+import DrawerFormSkeleton from "@/components/admin/DrawerFormSkeleton";
 import { SlideDialog } from "@/components/common/SideDialog";
 import FormInput from "@/components/common/form/FormInput";
 import FormTextarea from "@/components/common/form/FormTextarea";
@@ -13,10 +14,10 @@ import {
   setRolePermissions,
   updateRole,
 } from "@/lib/api/roles";
+import type { PermissionCatalogItem } from "@/lib/api/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import type { PermissionCatalogItem } from "@/lib/api/types";
 import PermissionMatrix from "./PermissionMatrix";
 
 interface AddEditRoleDrawerProps {
@@ -50,7 +51,13 @@ export default function AddEditRoleDrawer({
   // every checkbox toggle.
   const selectedPermRef = useRef<string[]>([]);
 
-  const { data: permissions = [] } = useQuery({
+  const {
+    data: permissions = [],
+    isLoading: permissionsLoading,
+    isError: permissionsError,
+    error: permissionsErrorObj,
+    refetch: refetchPermissions,
+  } = useQuery({
     queryKey: ["permissions"],
     queryFn: listPermissions,
     enabled: isOpen,
@@ -105,13 +112,16 @@ export default function AddEditRoleDrawer({
         return;
       }
       // Edit: system roles only allow description changes.
-      await updateRole(roleId as string, isSystemRole
-        ? { description: values.description.trim() || null }
-        : {
-            name: values.name.trim(),
-            description: values.description.trim() || null,
-            isActive: values.isActive,
-          });
+      await updateRole(
+        roleId as string,
+        isSystemRole
+          ? { description: values.description.trim() || null }
+          : {
+              name: values.name.trim(),
+              description: values.description.trim() || null,
+              isActive: values.isActive,
+            }
+      );
       await setRolePermissions(roleId as string, permissionIds);
     },
     onSuccess: () => {
@@ -121,15 +131,14 @@ export default function AddEditRoleDrawer({
       onClose();
     },
     onError: (error) =>
-      toastError(error, mode === "add" ? "Failed to create role" : "Failed to update role"),
+      toastError(
+        error,
+        mode === "add" ? "Failed to create role" : "Failed to update role"
+      ),
   });
 
   const title =
-    mode === "add"
-      ? "Add Role"
-      : readOnly
-        ? "Role Details"
-        : "Edit Role";
+    mode === "add" ? "Add Role" : readOnly ? "Role Details" : "Edit Role";
 
   return (
     <SlideDialog
@@ -152,17 +161,15 @@ export default function AddEditRoleDrawer({
               {mutation.isPending
                 ? "Saving…"
                 : mode === "add"
-                  ? "Create"
-                  : "Save"}
+                ? "Create"
+                : "Save"}
             </Button>
           )}
         </>
       }
     >
       {mode === "edit" && roleLoading ? (
-        <div className="flex h-40 items-center justify-center">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-dims-primary border-t-transparent" />
-        </div>
+        <DrawerFormSkeleton variant="role" />
       ) : (
         <form
           id={FORM_ID}
@@ -230,17 +237,48 @@ export default function AddEditRoleDrawer({
             <h3 className="mb-3 text-sm font-semibold text-gray-900">
               Permissions
             </h3>
-            <PermissionEditor
-              key={mode === "edit" ? (roleId ?? "edit") : "add"}
-              permissions={permissions}
-              initialIds={
-                mode === "add" ? [] : (role?.permissions.map((p) => p.id) ?? [])
-              }
-              disabled={readOnly}
-              onChange={(ids) => {
-                selectedPermRef.current = ids;
-              }}
-            />
+            {permissionsLoading ? (
+              <div className="flex flex-col gap-3">
+                {[0, 1].map((i) => (
+                  <div
+                    key={i}
+                    className="h-24 animate-pulse rounded-lg bg-gray-100"
+                  />
+                ))}
+              </div>
+            ) : permissionsError ? (
+              <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <p className="font-medium">Couldn’t load permissions.</p>
+                <p className="mt-0.5 text-xs text-red-600">
+                  {permissionsErrorObj instanceof Error
+                    ? permissionsErrorObj.message
+                    : "Please try again."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => refetchPermissions()}
+                  className="mt-2 text-xs font-medium text-dims-primary hover:underline"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : permissions.length === 0 ? (
+              <p className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500">
+                No permissions are available to assign.
+              </p>
+            ) : (
+              <PermissionEditor
+                key={mode === "edit" ? roleId ?? "edit" : "add"}
+                permissions={permissions}
+                initialIds={
+                  mode === "add" ? [] : role?.permissions.map((p) => p.id) ?? []
+                }
+                disabled={readOnly}
+                onChange={(ids) => {
+                  selectedPermRef.current = ids;
+                }}
+              />
+            )}
           </div>
         </form>
       )}

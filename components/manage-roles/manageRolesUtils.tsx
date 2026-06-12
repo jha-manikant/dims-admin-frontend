@@ -6,8 +6,13 @@ export interface ManageRole {
   role: string;
 }
 
+export interface ManageRolesColumnPerms {
+  canEdit?: boolean;
+}
+
 export const createManageRolesColumns = (
-  onEdit: (row: ManageRole) => void
+  onEdit: (row: ManageRole) => void,
+  perms: ManageRolesColumnPerms = {}
 ): Column<Record<string, unknown>>[] => {
   const columns: Column<ManageRole>[] = [
     {
@@ -17,21 +22,25 @@ export const createManageRolesColumns = (
       searchable: true,
       minWidth: "250px",
     },
-    {
-      key: "actions",
-      header: "Actions",
-      width: "80px",
-      sortable: false,
-      minWidth: "80px",
-      render: (_, row) => (
-        <IconButton
-          icon={<PencilIcon size={15} />}
-          onClick={() => onEdit(row)}
-          tooltip="Edit"
-          className="w-fit"
-        />
-      ),
-    },
+    ...(perms.canEdit
+      ? ([
+          {
+            key: "actions",
+            header: "Actions",
+            width: "80px",
+            sortable: false,
+            minWidth: "80px",
+            render: (_, row) => (
+              <IconButton
+                icon={PencilIcon}
+                iconSize={16}
+                onClick={() => onEdit(row)}
+                tooltip="Edit"
+              />
+            ),
+          },
+        ] as Column<ManageRole>[])
+      : []),
   ];
   return columns as unknown as Column<Record<string, unknown>>[];
 };

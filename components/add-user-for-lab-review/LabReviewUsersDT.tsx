@@ -1,26 +1,30 @@
 "use client";
 
-import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import {
   createLabReviewUsersColumns,
   labReveiwUsersDummyData,
   LabReviewUser,
 } from "@/components/add-user-for-lab-review/addUserForLabReviewUtils";
+import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { useState } from "react";
 import { DataTable } from "../common/data-table/DataTable";
 import type { Column } from "../common/data-table/types";
 
 interface ILabReviewUsersDTProps {
   onEdit: (user: LabReviewUser) => void;
+  canEdit: boolean;
 }
 
-function LabReviewUsersDT({ onEdit }: ILabReviewUsersDTProps) {
+function LabReviewUsersDT({ onEdit, canEdit }: ILabReviewUsersDTProps) {
   const [data, setData] = useState<LabReviewUser[]>(labReveiwUsersDummyData);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
-  const [pendingToggleRow, setPendingToggleRow] = useState<LabReviewUser | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(
+    null
+  );
+  const [pendingToggleRow, setPendingToggleRow] =
+    useState<LabReviewUser | null>(null);
 
   const handleSort = (columnKey: string, direction: "asc" | "desc" | null) => {
     setSortColumn(columnKey);
@@ -49,7 +53,11 @@ function LabReviewUsersDT({ onEdit }: ILabReviewUsersDTProps) {
       <DataTable
         title={`${data.length} Users`}
         selectedItemName="Documents"
-        columns={createLabReviewUsersColumns(handleColumnAction) as unknown as Column<Record<string, unknown>>[]}
+        columns={
+          createLabReviewUsersColumns(handleColumnAction, {
+            canEdit,
+          }) as unknown as Column<Record<string, unknown>>[]
+        }
         data={data as unknown as Record<string, unknown>[]}
         showActions={false}
         onSort={handleSort}
@@ -69,9 +77,7 @@ function LabReviewUsersDT({ onEdit }: ILabReviewUsersDTProps) {
         isOpen={pendingToggleRow !== null}
         onClose={() => setPendingToggleRow(null)}
         onConfirm={handleConfirmToggle}
-        title={
-          pendingToggleRow?.isActive ? "Deactivate User" : "Activate User"
-        }
+        title={pendingToggleRow?.isActive ? "Deactivate User" : "Activate User"}
         description={
           pendingToggleRow?.isActive
             ? `Are you sure you want to deactivate ${pendingToggleRow.firstName} ${pendingToggleRow.lastName}?`

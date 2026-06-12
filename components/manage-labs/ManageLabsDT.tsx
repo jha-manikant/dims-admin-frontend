@@ -11,9 +11,10 @@ import type { Column } from "../common/data-table/types";
 
 interface IManageLabsDTProps {
   onEdit: (lab: ManageLab) => void;
+  canEdit: boolean;
 }
 
-function ManageLabsDT({ onEdit }: IManageLabsDTProps) {
+function ManageLabsDT({ onEdit, canEdit }: IManageLabsDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -38,9 +39,9 @@ function ManageLabsDT({ onEdit }: IManageLabsDTProps) {
         title={`${manageLabsDummyData.length} Labs`}
         selectedItemName="Lab"
         columns={
-          createManageLabsColumns(
-            handleColumnAction
-          ) as unknown as Column<Record<string, unknown>>[]
+          createManageLabsColumns(handleColumnAction, {
+            canEdit,
+          }) as unknown as Column<Record<string, unknown>>[]
         }
         data={manageLabsDummyData as unknown as Record<string, unknown>[]}
         showActions={false}

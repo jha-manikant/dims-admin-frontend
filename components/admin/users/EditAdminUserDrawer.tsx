@@ -1,5 +1,6 @@
 "use client";
 
+import DrawerFormSkeleton from "@/components/admin/DrawerFormSkeleton";
 import { SlideDialog } from "@/components/common/SideDialog";
 import FormInput from "@/components/common/form/FormInput";
 import FormToggle from "@/components/common/form/FormToggle";
@@ -111,9 +112,7 @@ export default function EditAdminUserDrawer({
       }
     >
       {isLoading || !user ? (
-        <div className="flex h-40 items-center justify-center">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-dims-primary border-t-transparent" />
-        </div>
+        <DrawerFormSkeleton variant="user" />
       ) : (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">

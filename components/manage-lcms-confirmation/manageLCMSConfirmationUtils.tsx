@@ -14,8 +14,13 @@ export const handleAddLCMSLab = () => {
   return null;
 };
 
+export interface LcmsColumnPerms {
+  canEdit?: boolean;
+}
+
 export const createManageLCMSColumns = (
-  onAction: (action: string, row: LCMSLab) => void
+  onAction: (action: string, row: LCMSLab) => void,
+  perms: LcmsColumnPerms = {}
 ): Column<LCMSLab>[] => [
   {
     key: "businessName",
@@ -61,12 +66,14 @@ export const createManageLCMSColumns = (
             tooltip="View"
             onClick={() => onAction("view", row)}
           />
-          <IconButton
-            icon={PencilIcon}
-            iconSize={16}
-            tooltip="Edit"
-            onClick={() => onAction("edit", row)}
-          />
+          {perms.canEdit && (
+            <IconButton
+              icon={PencilIcon}
+              iconSize={16}
+              tooltip="Edit"
+              onClick={() => onAction("edit", row)}
+            />
+          )}
         </div>
       );
     },

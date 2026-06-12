@@ -11,9 +11,13 @@ import type { Column } from "../common/data-table/types";
 
 interface IManageAgencyProviderDTProps {
   onEdit: (row: AgencyProvider) => void;
+  canEdit?: boolean;
 }
 
-function ManageAgencyProviderDT({ onEdit }: IManageAgencyProviderDTProps) {
+function ManageAgencyProviderDT({
+  onEdit,
+  canEdit,
+}: IManageAgencyProviderDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -38,9 +42,9 @@ function ManageAgencyProviderDT({ onEdit }: IManageAgencyProviderDTProps) {
         title={`${manageAgencyProviderDummyData.length} Agencies/Providers`}
         selectedItemName="Agency/Provider"
         columns={
-          createManageAgencyProviderColumns(
-            handleColumnAction
-          ) as unknown as Column<Record<string, unknown>>[]
+          createManageAgencyProviderColumns(handleColumnAction, {
+            canEdit,
+          }) as unknown as Column<Record<string, unknown>>[]
         }
         data={
           manageAgencyProviderDummyData as unknown as Record<string, unknown>[]

@@ -1,11 +1,13 @@
 "use client";
 
-import PageHeader from "@/components/common/PageHeader";
 import AdminUsersDT from "@/components/admin/users/AdminUsersDT";
 import EditAdminUserDrawer from "@/components/admin/users/EditAdminUserDrawer";
+import NoAccessCard from "@/components/auth/NoAccessCard";
+import PageHeader from "@/components/common/PageHeader";
 import { useHasPermission } from "@/contexts/AuthContext";
-import { listUsers } from "@/lib/api/users";
 import type { AdminUserListItem } from "@/lib/api/types";
+import { listUsers } from "@/lib/api/users";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 
@@ -16,7 +18,7 @@ function statusToIsActive(status: string): boolean | undefined {
 }
 
 export default function AdminUsersPage() {
-  const canView = useHasPermission("Users.View");
+  const canView = useHasPermission(PERMISSIONS.UsersView);
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -71,11 +73,7 @@ export default function AdminUsersPage() {
   };
 
   if (!canView) {
-    return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
-        You don&apos;t have permission to view users.
-      </div>
-    );
+    return <NoAccessCard message="You don't have permission to view users." />;
   }
 
   return (

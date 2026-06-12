@@ -10,8 +10,13 @@ export interface AgencyProvider {
   isMat: string;
 }
 
+export interface AgencyProviderColumnPerms {
+  canEdit?: boolean;
+}
+
 export const createManageAgencyProviderColumns = (
-  onAction: (action: string, row: AgencyProvider) => void
+  onAction: (action: string, row: AgencyProvider) => void,
+  perms: AgencyProviderColumnPerms = {}
 ): Column<AgencyProvider>[] => [
   {
     key: "agencyName",
@@ -48,25 +53,30 @@ export const createManageAgencyProviderColumns = (
     searchable: false,
     minWidth: "100px",
   },
-  {
-    key: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    width: "100px",
-    minWidth: "100px",
-    render: (_value: unknown, row: AgencyProvider) => (
-      <div className="flex items-center justify-center">
-        <IconButton
-          icon={PencilIcon}
-          iconSize={16}
-          aria-label="Edit"
-          className="text-primary"
-          onClick={() => onAction("edit", row)}
-        />
-      </div>
-    ),
-  },
+  ...(perms.canEdit
+    ? ([
+        {
+          key: "actions",
+          header: "Actions",
+          sortable: false,
+          searchable: false,
+          width: "100px",
+          minWidth: "100px",
+          render: (_value: unknown, row: AgencyProvider) => (
+            <div className="flex items-center justify-center">
+              {perms.canEdit && (
+                <IconButton
+                  icon={PencilIcon}
+                  iconSize={16}
+                  aria-label="Edit"
+                  onClick={() => onAction("edit", row)}
+                />
+              )}
+            </div>
+          ),
+        },
+      ] as Column<AgencyProvider>[])
+    : []),
 ];
 
 export const manageAgencyProviderDummyData: AgencyProvider[] = [

@@ -1,7 +1,8 @@
 "use client";
 
-import AdminRolesDT from "@/components/admin/roles/AdminRolesDT";
 import AddEditRoleDrawer from "@/components/admin/roles/AddEditRoleDrawer";
+import AdminRolesDT from "@/components/admin/roles/AdminRolesDT";
+import NoAccessCard from "@/components/auth/NoAccessCard";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import PageHeader from "@/components/common/PageHeader";
 import { useToast } from "@/components/common/toast/useToast";
@@ -9,13 +10,14 @@ import { Button } from "@/components/ui/button";
 import { useHasPermission } from "@/contexts/AuthContext";
 import { deleteRole, listRoles } from "@/lib/api/roles";
 import type { RoleListItem } from "@/lib/api/types";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 export default function AdminRolesPage() {
-  const canView = useHasPermission("Roles.View");
-  const canManage = useHasPermission("Roles.Manage");
+  const canView = useHasPermission(PERMISSIONS.RolesView);
+  const canManage = useHasPermission(PERMISSIONS.RolesManage);
   const queryClient = useQueryClient();
   const { toastError, toastSuccess } = useToast();
 
@@ -56,11 +58,7 @@ export default function AdminRolesPage() {
   };
 
   if (!canView) {
-    return (
-      <div className="flex h-full items-center justify-center text-sm text-gray-500">
-        You don&apos;t have permission to view roles.
-      </div>
-    );
+    return <NoAccessCard message="You don't have permission to view roles." />;
   }
 
   return (
@@ -98,7 +96,9 @@ export default function AdminRolesPage() {
       <ConfirmDialog
         isOpen={!!pendingDelete}
         onClose={() => setPendingDelete(null)}
-        onConfirm={() => pendingDelete && deleteMutation.mutate(pendingDelete.id)}
+        onConfirm={() =>
+          pendingDelete && deleteMutation.mutate(pendingDelete.id)
+        }
         title="Delete Role"
         description={`Delete the "${pendingDelete?.name}" role? This removes it from all assigned users and cannot be undone.`}
         confirmLabel="Delete"

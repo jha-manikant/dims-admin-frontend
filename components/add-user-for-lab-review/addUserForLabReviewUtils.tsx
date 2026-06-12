@@ -18,8 +18,13 @@ export interface LabReviewUser {
   state?: string;
 }
 
+export interface LabReviewUsersColumnPerms {
+  canEdit?: boolean;
+}
+
 export const createLabReviewUsersColumns = (
-  onAction: (action: string, row: LabReviewUser) => void
+  onAction: (action: string, row: LabReviewUser) => void,
+  perms: LabReviewUsersColumnPerms = {}
 ): Column<LabReviewUser>[] => [
   {
     key: "fullName",
@@ -61,29 +66,35 @@ export const createLabReviewUsersColumns = (
     render: (_value, row) => (
       <Switch
         checked={row.isActive}
+        disabled={!perms.canEdit}
         onCheckedChange={() => onAction("toggle-status", row)}
       />
     ),
   },
-  {
-    key: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    width: "120px",
-    minWidth: "120px",
-    render: (_value, row) => (
-      <div className="flex items-center gap-2">
-        <IconButton
-          icon={PencilIcon}
-          iconSize={16}
-          aria-label="Edit"
-          className="text-primary"
-          onClick={() => onAction("edit", row)}
-        />
-      </div>
-    ),
-  },
+  ...(perms.canEdit
+    ? ([
+        {
+          key: "actions",
+          header: "Actions",
+          sortable: false,
+          searchable: false,
+          width: "120px",
+          minWidth: "120px",
+          render: (_value, row) => (
+            <div className="flex items-center gap-2">
+              {perms.canEdit && (
+                <IconButton
+                  icon={PencilIcon}
+                  iconSize={16}
+                  aria-label="Edit"
+                  onClick={() => onAction("edit", row)}
+                />
+              )}
+            </div>
+          ),
+        },
+      ] as Column<LabReviewUser>[])
+    : []),
 ];
 
 export const labReveiwUsersDummyData: LabReviewUser[] = [

@@ -16,9 +16,15 @@ import { useState } from "react";
 
 interface AnalyticsPooledUsersDTProps {
   onEdit: (row: PooledUser) => void;
+  canEdit: boolean;
+  canDelete?: boolean;
 }
 
-function AnalyticsPooledUsersDT({ onEdit }: AnalyticsPooledUsersDTProps) {
+function AnalyticsPooledUsersDT({
+  onEdit,
+  canEdit,
+  canDelete,
+}: AnalyticsPooledUsersDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -128,9 +134,10 @@ function AnalyticsPooledUsersDT({ onEdit }: AnalyticsPooledUsersDTProps) {
         title={`${filteredData.length} Pooled Users`}
         selectedItemName="Pooled User"
         columns={
-          createAnalyticsPooledUsersColumns(
-            handleColumnAction
-          ) as unknown as Column<Record<string, unknown>>[]
+          createAnalyticsPooledUsersColumns(handleColumnAction, {
+            canEdit,
+            canDelete,
+          }) as unknown as Column<Record<string, unknown>>[]
         }
         data={filteredData as unknown as Record<string, unknown>[]}
         showActions={false}

@@ -8,8 +8,13 @@ export interface ManageUser {
   court: string;
 }
 
+export interface ManageUsersColumnPerms {
+  canEdit?: boolean;
+}
+
 export const createManageUsersColumns = (
-  onAction: (action: string, row: ManageUser) => void
+  onAction: (action: string, row: ManageUser) => void,
+  perms: ManageUsersColumnPerms = {}
 ): Column<ManageUser>[] => [
   {
     key: "userName",
@@ -32,25 +37,30 @@ export const createManageUsersColumns = (
     searchable: true,
     minWidth: "300px",
   },
-  {
-    key: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    width: "100px",
-    minWidth: "100px",
-    render: (_value: unknown, row: ManageUser) => (
-      <div className="flex items-center justify-center">
-        <IconButton
-          icon={PencilIcon}
-          iconSize={16}
-          aria-label="Edit"
-          className=""
-          onClick={() => onAction("edit", row)}
-        />
-      </div>
-    ),
-  },
+  ...(perms.canEdit
+    ? ([
+        {
+          key: "actions",
+          header: "Actions",
+          sortable: false,
+          searchable: false,
+          width: "100px",
+          minWidth: "100px",
+          render: (_value: unknown, row: ManageUser) => (
+            <div className="flex items-center justify-center">
+              {perms.canEdit && (
+                <IconButton
+                  icon={PencilIcon}
+                  iconSize={16}
+                  aria-label="Edit"
+                  onClick={() => onAction("edit", row)}
+                />
+              )}
+            </div>
+          ),
+        },
+      ] as Column<ManageUser>[])
+    : []),
 ];
 
 export const manageUsersDummyData: ManageUser[] = [

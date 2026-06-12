@@ -1,7 +1,7 @@
-import { Badge } from "@/components/ui/badge";
 import IconButton from "@/components/common/IconButton";
 import StatusChip from "@/components/common/StatusChip";
 import type { Column } from "@/components/common/data-table/types";
+import { Badge } from "@/components/ui/badge";
 import type { RoleListItem } from "@/lib/api/types";
 import { PencilIcon, Trash2 } from "lucide-react";
 
@@ -73,17 +73,16 @@ export const createAdminRolesColumns = ({
       render: (_, role) => (
         <div className="flex items-center gap-1">
           <IconButton
-            icon={<PencilIcon size={15} />}
-            color="teal"
-            variant="ghost"
+            icon={PencilIcon}
+            iconSize={16}
             tooltip={canManage ? "Edit" : "View"}
             onClick={() => onEdit(role)}
           />
           {canManage && !role.isSystemRole && (
             <IconButton
-              icon={<Trash2 size={15} />}
+              icon={Trash2}
+              iconSize={16}
               color="red"
-              variant="ghost"
               tooltip="Delete"
               onClick={() => onDelete(role)}
             />

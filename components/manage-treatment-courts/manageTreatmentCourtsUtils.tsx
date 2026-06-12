@@ -5,8 +5,14 @@ import type { TreatmentCourt } from "./addEditCourtDrawer/courtFormTypes";
 
 export type { TreatmentCourt };
 
+export interface TreatmentCourtsColumnPerms {
+  canEdit?: boolean;
+  canMapJudge?: boolean;
+}
+
 export const createTreatmentCourtsColumns = (
-  onAction: (action: string, row: TreatmentCourt) => void
+  onAction: (action: string, row: TreatmentCourt) => void,
+  perms: TreatmentCourtsColumnPerms = {}
 ): Column<TreatmentCourt>[] => [
   {
     key: "courtName",
@@ -29,32 +35,40 @@ export const createTreatmentCourtsColumns = (
     searchable: false,
     minWidth: "200px",
   },
-  {
-    key: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    width: "120px",
-    minWidth: "120px",
-    render: (_value: unknown, row: TreatmentCourt) => {
-      return (
-        <div className="flex items-center gap-2">
-          <IconButton
-            icon={GavelIcon}
-            iconSize={16}
-            tooltip="Map Court with Judge(s)"
-            onClick={() => onAction("map-judge", row)}
-          />
-          <IconButton
-            icon={PencilIcon}
-            iconSize={16}
-            tooltip="Edit"
-            onClick={() => onAction("edit", row)}
-          />
-        </div>
-      );
-    },
-  },
+  ...((perms.canEdit || perms.canMapJudge)
+    ? ([
+        {
+          key: "actions",
+          header: "Actions",
+          sortable: false,
+          searchable: false,
+          width: "120px",
+          minWidth: "120px",
+          render: (_value: unknown, row: TreatmentCourt) => {
+            return (
+              <div className="flex items-center gap-2">
+                {perms.canMapJudge && (
+                  <IconButton
+                    icon={GavelIcon}
+                    iconSize={16}
+                    tooltip="Map Court with Judge(s)"
+                    onClick={() => onAction("map-judge", row)}
+                  />
+                )}
+                {perms.canEdit && (
+                  <IconButton
+                    icon={PencilIcon}
+                    iconSize={16}
+                    tooltip="Edit"
+                    onClick={() => onAction("edit", row)}
+                  />
+                )}
+              </div>
+            );
+          },
+        },
+      ] as Column<TreatmentCourt>[])
+    : []),
 ];
 
 export const treatmentCourtsDummyData: TreatmentCourt[] = [

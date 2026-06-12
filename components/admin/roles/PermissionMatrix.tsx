@@ -28,10 +28,40 @@ export default function PermissionMatrix({
     return [...map.entries()].sort(([a], [b]) => a.localeCompare(b));
   }, [permissions]);
 
-  const toggle = (id: string) => {
+  // Per-category lookup: the View item's id (the prerequisite for the category)
+  // and the full member list, used to enforce the View dependency on toggle.
+  const categoryInfo = useMemo(() => {
+    const map = new Map<
+      string,
+      { viewId: string | null; memberIds: string[] }
+    >();
+    for (const [category, items] of grouped) {
+      const viewItem = items.find((i) => i.permissionKey.endsWith(".View"));
+      map.set(category, {
+        viewId: viewItem?.id ?? null,
+        memberIds: items.map((i) => i.id),
+      });
+    }
+    return map;
+  }, [grouped]);
+
+  const toggle = (item: PermissionCatalogItem) => {
     const next = new Set(selectedIds);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
+    const info = categoryInfo.get(item.category);
+    const isView = item.permissionKey.endsWith(".View");
+
+    if (next.has(item.id)) {
+      next.delete(item.id);
+      // Unchecking View clears every other action in the category — they all
+      // require View as a prerequisite.
+      if (isView && info) {
+        for (const memberId of info.memberIds) next.delete(memberId);
+      }
+    } else {
+      next.add(item.id);
+      // Checking any non-View action auto-checks the category's View.
+      if (!isView && info?.viewId) next.add(info.viewId);
+    }
     onChange(next);
   };
 
@@ -49,10 +79,7 @@ export default function PermissionMatrix({
       {grouped.map(([category, items]) => {
         const allChecked = items.every((i) => selectedIds.has(i.id));
         return (
-          <div
-            key={category}
-            className="rounded-lg border border-gray-200 p-4"
-          >
+          <div key={category} className="rounded-lg border border-gray-200 p-4">
             <div className="mb-3 flex items-center justify-between">
               <h4 className="text-sm font-semibold text-gray-900">
                 {category}
@@ -73,7 +100,7 @@ export default function PermissionMatrix({
                   key={perm.id}
                   label={perm.permissionKey}
                   checked={selectedIds.has(perm.id)}
-                  onCheckedChange={() => toggle(perm.id)}
+                  onCheckedChange={() => toggle(perm)}
                   disabled={disabled}
                 />
               ))}

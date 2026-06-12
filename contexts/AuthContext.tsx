@@ -52,7 +52,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await logoutApi();
     } finally {
-      queryClient.clear();
+      // Force the auth state to unauthenticated WITHOUT re-running the /me
+      // observer. `queryClient.clear()` would remove the /me query and the live
+      // observer would immediately refetch getMe; if that came back authenticated
+      // (browser-cached GET /me, or a cookie not yet cleared), /login would bounce
+      // to / while protected pages 401 back to /login — an infinite redirect loop.
+      // Seeding /me with null marks it fresh, so no refetch is triggered.
+      queryClient.setQueryData(ME_QUERY_KEY, null);
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== ME_QUERY_KEY[0],
+      });
       router.replace("/login");
     }
   };

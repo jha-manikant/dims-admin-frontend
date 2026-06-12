@@ -67,9 +67,8 @@ export const createAdminUsersColumns = (
       sortable: false,
       render: (_, row) => (
         <IconButton
-          icon={<PencilIcon size={15} />}
-          color="teal"
-          variant="ghost"
+          icon={PencilIcon}
+          iconSize={16}
           tooltip="Edit"
           onClick={() => onEdit(row)}
         />

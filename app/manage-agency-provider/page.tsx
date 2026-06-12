@@ -1,14 +1,20 @@
 "use client";
 
-import AddEditAgencyProviderDrawer from "@/components/manage-agency-provider/addEditAgencyProviderDrawer/AddEditAgencyProviderDrawer";
-import type { AgencyProvider } from "@/components/manage-agency-provider/manageAgencyProviderUtils";
-import ManageAgencyProviderDT from "@/components/manage-agency-provider/ManageAgencyProviderDT";
+import NoAccessCard from "@/components/auth/NoAccessCard";
 import PageHeader from "@/components/common/PageHeader";
+import AddEditAgencyProviderDrawer from "@/components/manage-agency-provider/addEditAgencyProviderDrawer/AddEditAgencyProviderDrawer";
+import ManageAgencyProviderDT from "@/components/manage-agency-provider/ManageAgencyProviderDT";
+import type { AgencyProvider } from "@/components/manage-agency-provider/manageAgencyProviderUtils";
 import { Button } from "@/components/ui/button";
+import { useHasPermission } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 function ManageAgencyProviderPage() {
+  const canView = useHasPermission(PERMISSIONS.AgencyProvidersView);
+  const canCreate = useHasPermission(PERMISSIONS.AgencyProvidersCreate);
+  const canEdit = useHasPermission(PERMISSIONS.AgencyProvidersEdit);
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [selectedRow, setSelectedRow] = useState<AgencyProvider | null>(null);
@@ -25,23 +31,29 @@ function ManageAgencyProviderPage() {
     setIsOpen(true);
   };
 
+  if (!canView) return <NoAccessCard />;
+
   return (
     <div>
       <PageHeader
         pageTitle="Manage Agency/Provider"
-        actions={[
-          <Button
-            variant="default"
-            key="add-agency-provider"
-            onClick={handleAdd}
-          >
-            <PlusIcon />
-            Add Agency/Provider
-          </Button>,
-        ]}
+        actions={
+          canCreate
+            ? [
+                <Button
+                  variant="default"
+                  key="add-agency-provider"
+                  onClick={handleAdd}
+                >
+                  <PlusIcon />
+                  Add Agency/Provider
+                </Button>,
+              ]
+            : undefined
+        }
       />
 
-      <ManageAgencyProviderDT onEdit={handleEdit} />
+      <ManageAgencyProviderDT onEdit={handleEdit} canEdit={canEdit} />
 
       <AddEditAgencyProviderDrawer
         isOpen={isOpen}

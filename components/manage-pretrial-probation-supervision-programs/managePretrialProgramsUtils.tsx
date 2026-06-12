@@ -19,8 +19,13 @@ export interface PretrialProgram {
   modules: ModuleValue[];
 }
 
+export interface PretrialProgramsColumnPerms {
+  canEdit?: boolean;
+}
+
 export const createPretrialProgramsColumns = (
-  onAction: (action: string, row: PretrialProgram) => void
+  onAction: (action: string, row: PretrialProgram) => void,
+  perms: PretrialProgramsColumnPerms = {}
 ): Column<PretrialProgram>[] => [
   {
     key: "entityName",
@@ -39,25 +44,28 @@ export const createPretrialProgramsColumns = (
     render: (_value, row) =>
       `${row.address}, ${row.city}, ${row.state} ${row.zipcode}`,
   },
-  {
-    key: "actions",
-    header: "Actions",
-    sortable: false,
-    searchable: false,
-    width: "100px",
-    minWidth: "100px",
-    render: (_value, row) => (
-      <div className="flex items-center justify-center">
-        <IconButton
-          icon={PencilIcon}
-          iconSize={16}
-          aria-label="Edit"
-          className="text-primary"
-          onClick={() => onAction("edit", row)}
-        />
-      </div>
-    ),
-  },
+  ...(perms.canEdit
+    ? ([
+        {
+          key: "actions",
+          header: "Actions",
+          sortable: false,
+          searchable: false,
+          width: "100px",
+          minWidth: "100px",
+          render: (_value, row) => (
+            <div className="flex items-center justify-center">
+              <IconButton
+                icon={PencilIcon}
+                iconSize={16}
+                aria-label="Edit"
+                onClick={() => onAction("edit", row)}
+              />
+            </div>
+          ),
+        },
+      ] as Column<PretrialProgram>[])
+    : []),
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

@@ -11,9 +11,10 @@ import type { Column } from "../common/data-table/types";
 
 interface IManageStepsEntityDTProps {
   onEdit: (entity: StepsEntity) => void;
+  canEdit: boolean;
 }
 
-function ManageStepsEntityDT({ onEdit }: IManageStepsEntityDTProps) {
+function ManageStepsEntityDT({ onEdit, canEdit }: IManageStepsEntityDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -38,9 +39,9 @@ function ManageStepsEntityDT({ onEdit }: IManageStepsEntityDTProps) {
         title={`${manageStepsEntityDummyData.length} Entities`}
         selectedItemName="Entity"
         columns={
-          createManageStepsEntityColumns(
-            handleColumnAction
-          ) as unknown as Column<Record<string, unknown>>[]
+          createManageStepsEntityColumns(handleColumnAction, {
+            canEdit,
+          }) as unknown as Column<Record<string, unknown>>[]
         }
         data={
           manageStepsEntityDummyData as unknown as Record<string, unknown>[]

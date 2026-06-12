@@ -22,7 +22,7 @@ export default function AppShell({
 
   return (
     <ProtectedShell>
-      <div className="grid grid-cols-[80px_1fr]">
+      <div className="grid grid-cols-[92px_1fr]">
         <SidebarMain />
         <div className="grid grid-rows-[56px_calc(100vh-56px)]">
           <NavbarMain />

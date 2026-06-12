@@ -1,9 +1,12 @@
 "use client";
 
-import { useForm, Controller } from "react-hook-form";
+import NoAccessCard from "@/components/auth/NoAccessCard";
 import PageHeader from "@/components/common/PageHeader";
 import FormSelect from "@/components/common/form/FormSelect";
 import { Button } from "@/components/ui/button";
+import { useHasPermission } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { Controller, useForm } from "react-hook-form";
 
 interface TransferCoordinatorFormValues {
   courtAdmin: string;
@@ -24,9 +27,14 @@ function TransferCoordinatorPage() {
     defaultValues: { courtAdmin: "" },
   });
 
+  const canView = useHasPermission(PERMISSIONS.TreatmentCourtUsersView);
+  const canTransfer = useHasPermission(PERMISSIONS.TreatmentCourtUsersTransfer);
+
   const onSubmit = (data: TransferCoordinatorFormValues) => {
     console.log("Transfer submitted:", data);
   };
+
+  if (!canView) return <NoAccessCard />;
 
   return (
     <div>
@@ -56,9 +64,11 @@ function TransferCoordinatorPage() {
               />
             </div>
 
-            <Button type="submit" variant="default" className="mt-0.5">
-              Transfer
-            </Button>
+            {canTransfer && (
+              <Button type="submit" variant="default" className="mt-0.5">
+                Transfer
+              </Button>
+            )}
           </div>
         </form>
       </div>

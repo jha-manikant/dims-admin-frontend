@@ -1,14 +1,21 @@
 "use client";
 
-import AddEditStepsUserDrawer from "@/components/manage-steps-users/addEditStepsUserDrawer/AddEditStepsUserDrawer";
-import type { StepsUser } from "@/components/manage-steps-users/manageStepsUsersUtils";
-import ManageStepsUsersDT from "@/components/manage-steps-users/ManageStepsUsersDT";
+import NoAccessCard from "@/components/auth/NoAccessCard";
 import PageHeader from "@/components/common/PageHeader";
+import AddEditStepsUserDrawer from "@/components/manage-steps-users/addEditStepsUserDrawer/AddEditStepsUserDrawer";
+import ManageStepsUsersDT from "@/components/manage-steps-users/ManageStepsUsersDT";
+import type { StepsUser } from "@/components/manage-steps-users/manageStepsUsersUtils";
 import { Button } from "@/components/ui/button";
+import { useHasPermission } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@/lib/auth/permissions";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 function ManageStepsUsersPage() {
+  const canView = useHasPermission(PERMISSIONS.StepsUsersView);
+  const canCreate = useHasPermission(PERMISSIONS.StepsUsersCreate);
+  const canEdit = useHasPermission(PERMISSIONS.StepsUsersEdit);
+
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"add" | "edit">("add");
   const [selectedUser, setSelectedUser] = useState<StepsUser | null>(null);
@@ -25,19 +32,25 @@ function ManageStepsUsersPage() {
     setIsOpen(true);
   };
 
+  if (!canView) return <NoAccessCard />;
+
   return (
     <div>
       <PageHeader
         pageTitle="Manage Steps Users"
-        actions={[
-          <Button variant="default" key="add-user" onClick={handleAdd}>
-            <PlusIcon />
-            Add User
-          </Button>,
-        ]}
+        actions={
+          canCreate
+            ? [
+                <Button variant="default" key="add-user" onClick={handleAdd}>
+                  <PlusIcon />
+                  Add User
+                </Button>,
+              ]
+            : undefined
+        }
       />
 
-      <ManageStepsUsersDT onEdit={handleEdit} />
+      <ManageStepsUsersDT onEdit={handleEdit} canEdit={canEdit} />
 
       <AddEditStepsUserDrawer
         isOpen={isOpen}
