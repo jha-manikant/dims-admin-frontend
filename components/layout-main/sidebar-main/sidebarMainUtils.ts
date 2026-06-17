@@ -1,5 +1,5 @@
 import Logo from "@/components/common/logo/Logo";
-import { ISidebarMainMenuItem } from "@/components/layout-main/sidebar-main/sidebarMain";
+import { ISidebarMainMenuItem } from "@/components/layout-main/sidebar-main/sidebarMainTypes";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import {
   FlaskConical,

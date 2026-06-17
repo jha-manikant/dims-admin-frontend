@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { ISidebarMainMenuItem } from "@/components/layout-main/sidebar-main/sidebarMain";
+import { ISidebarMainMenuItem } from "@/components/layout-main/sidebar-main/sidebarMainTypes";
 import Link from "next/link";
 
 interface ISidebarMainMenuItemProps {
