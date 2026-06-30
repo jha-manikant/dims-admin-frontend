@@ -13,6 +13,7 @@ import {
   ArrowRightLeft,
   CheckCircle2,
   BarChart3,
+  FileText,
 } from "lucide-react";
 
 export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
@@ -35,6 +36,12 @@ export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
     icon: ShieldCheck,
     href: "/admin/roles",
     requiredPermission: PERMISSIONS.RolesView,
+  },
+  {
+    id: 17,
+    label: "Data Transfer Template",
+    icon: FileText,
+    href: "/data-transfer-template",
   },
   {
     id: 1,
