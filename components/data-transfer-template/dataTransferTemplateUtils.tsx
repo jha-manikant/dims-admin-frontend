@@ -4,7 +4,6 @@ import {
   MenuItem,
 } from "@/components/common/HoverDropdownMenu";
 import IconButton from "@/components/common/IconButton";
-import { DOCKET_NAMES } from "@/components/manage-treatment-courts/addEditCourtDrawer/courtFormTypes";
 import { StepperStep } from "@/components/common/Stepper";
 import { Copy, MoreVertical, Pencil, Trash2 } from "lucide-react";
 
@@ -21,7 +20,14 @@ export interface DataTransferTemplate {
 
 export interface TemplateDetailsFormValues {
   templateName: string;
+  /** Global Entity id (drives the docket list). From the Survey Management API. */
+  entityId: string;
+  /** Global Entity display name, resolved on select for the Template List. */
+  entityName: string;
+  /** Program (docket) id from the Survey Management API. */
   docketType: string;
+  /** Program (docket) display name, resolved on select for the Template List. */
+  docketName: string;
 }
 
 /** A data file uploaded in Step 2 — only its name, type and column headers are kept. */
@@ -52,12 +58,8 @@ export const TEMPLATE_WIZARD_STEPS: StepperStep[] = [
   { label: "Upload Mapping File" },
 ];
 
-// ─── Docket Type options (reuse the Treatment Courts docket catalog) ───────────
-
-export const DOCKET_TYPE_OPTIONS = DOCKET_NAMES.map((name) => ({
-  label: name,
-  value: name,
-}));
+// Entity and Docket (Program) options are fetched from the Survey Management API
+// at runtime — see `hooks/useSurveyLookups.ts` and `steps/TemplateDetailsStep`.
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 

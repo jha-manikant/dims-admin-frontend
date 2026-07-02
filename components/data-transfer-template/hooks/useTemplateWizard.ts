@@ -93,7 +93,8 @@ export function useTemplateWizard() {
     const newTemplate: DataTransferTemplate = {
       id: `template-${Date.now()}`,
       templateName: templateDetails.templateName,
-      docketType: templateDetails.docketType,
+      // Show the human-readable program name; fall back to the id if unresolved.
+      docketType: templateDetails.docketName || templateDetails.docketType,
       createdOn: new Date().toISOString(),
       createdBy,
     };

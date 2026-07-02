@@ -126,6 +126,20 @@ export interface PermissionCatalogItem {
   isActive: boolean;
 }
 
+// ─── Survey Management (Case Management external API) ──────────────────────────
+
+/** A Global Entity (e.g. "Case Management"), as consumed by the Entity dropdown. */
+export interface GlobalEntity {
+  id: string;
+  name: string;
+}
+
+/** A Program (a.k.a. Docket) belonging to a Global Entity. */
+export interface SurveyProgram {
+  id: string;
+  name: string;
+}
+
 // ─── Error envelope ──────────────────────────────────────────────────────────
 
 export interface ApiValidationIssue {
