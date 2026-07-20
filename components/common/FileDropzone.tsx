@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { UploadIcon } from "lucide-react";
+import { UploadCloud, UploadIcon } from "lucide-react";
 import { ReactNode, useRef, useState } from "react";
 
 interface FileDropzoneProps {
@@ -19,6 +19,7 @@ interface FileDropzoneProps {
   helperText?: ReactNode;
   disabled?: boolean;
   className?: string;
+  layout?: "inline" | "stacked";
 }
 
 /**
@@ -36,41 +37,91 @@ export default function FileDropzone({
   helperText,
   disabled = false,
   className,
+  layout = "inline",
 }: FileDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const isStacked = layout === "stacked";
 
   const emit = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     onFiles(Array.from(fileList));
   };
 
+  const fileInput = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept={accept}
+      multiple={multiple}
+      className="hidden"
+      onChange={(e) => {
+        emit(e.target.files);
+        // Allow re-selecting the same file after removal.
+        e.target.value = "";
+      }}
+    />
+  );
+
+  const dropAreaProps = {
+    onDragOver: (e: React.DragEvent) => {
+      if (disabled) return;
+      e.preventDefault();
+      setIsDragging(true);
+    },
+    onDragLeave: (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
+    },
+    onDrop: (e: React.DragEvent) => {
+      if (disabled) return;
+      e.preventDefault();
+      setIsDragging(false);
+      emit(e.dataTransfer.files);
+    },
+  };
+
+  const dropAreaClasses = cn(
+    "rounded-lg border-2 border-dashed bg-gray-50 px-6 transition-colors",
+    isDragging ? "border-dims-primary bg-dims-primary-tint" : "border-gray-300",
+    disabled && "opacity-60"
+  );
+
+  if (isStacked) {
+    return (
+      <div className={className}>
+        <div {...dropAreaProps} className={cn(dropAreaClasses, "py-6")}>
+          <div className="flex flex-col items-center justify-center gap-2 text-center">
+            <UploadCloud
+              className="h-8 w-8 text-dims-primary"
+              strokeWidth={1.5}
+            />
+            <span className="text-base font-medium text-dims-text-dark">
+              {title}
+            </span>
+            <span className="text-sm text-gray-400">or</span>
+            <Button
+              type="button"
+              variant={buttonVariant}
+              disabled={disabled}
+              onClick={() => inputRef.current?.click()}
+            >
+              {buttonLabel}
+            </Button>
+          </div>
+        </div>
+
+        {helperText && (
+          <div className="mt-2 text-sm text-gray-400">{helperText}</div>
+        )}
+
+        {fileInput}
+      </div>
+    );
+  }
+
   return (
-    <div
-      onDragOver={(e) => {
-        if (disabled) return;
-        e.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={(e) => {
-        e.preventDefault();
-        setIsDragging(false);
-      }}
-      onDrop={(e) => {
-        if (disabled) return;
-        e.preventDefault();
-        setIsDragging(false);
-        emit(e.dataTransfer.files);
-      }}
-      className={cn(
-        "rounded-lg border-2 border-dashed bg-gray-50 px-6 py-8 transition-colors",
-        isDragging
-          ? "border-dims-primary bg-dims-primary-tint"
-          : "border-gray-300",
-        disabled && "opacity-60",
-        className
-      )}
-    >
+    <div {...dropAreaProps} className={cn(dropAreaClasses, "py-8", className)}>
       <div className="flex flex-wrap items-center justify-center gap-4">
         <UploadIcon className="h-6 w-6 text-dims-primary" />
         <span className="text-base font-medium text-dims-text-dark">
@@ -92,18 +143,7 @@ export default function FileDropzone({
         </div>
       )}
 
-      <input
-        ref={inputRef}
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        className="hidden"
-        onChange={(e) => {
-          emit(e.target.files);
-          // Allow re-selecting the same file after removal.
-          e.target.value = "";
-        }}
-      />
+      {fileInput}
     </div>
   );
 }

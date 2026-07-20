@@ -12,6 +12,7 @@ interface StatusChipProps {
   label: string;
   color?: StatusChipColor;
   className?: string;
+  icon?: React.ReactNode;
 }
 
 // Pastel-bg + darker-text palette. The teal variant is the project's primary
@@ -34,15 +35,18 @@ export default function StatusChip({
   label,
   color = "teal",
   className,
+  icon,
 }: StatusChipProps) {
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold leading-none whitespace-nowrap",
+        icon && "gap-1.5",
         colorStyles[color],
         className
       )}
     >
+      {icon}
       {label}
     </span>
   );
