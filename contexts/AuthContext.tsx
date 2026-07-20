@@ -2,6 +2,7 @@
 
 import { onUnauthorized } from "@/lib/api/client";
 import { getMe } from "@/lib/api/me";
+import { DEV_AUTH_BYPASS } from "@/lib/auth/devBypass";
 import { logout as logoutApi } from "@/lib/api/auth";
 import type { MeUser } from "@/lib/api/types";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -40,8 +41,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     staleTime: 60_000,
   });
 
-  // Any 401 from any request => drop auth state and bounce to /login.
+  // Any 401 from any request => drop auth state and bounce to /login. Skipped in
+  // dev-bypass mode: there's no backend, so stray 401s from data endpoints must
+  // NOT eject the developer to /login.
   useEffect(() => {
+    if (DEV_AUTH_BYPASS) return;
     return onUnauthorized(() => {
       queryClient.setQueryData(ME_QUERY_KEY, null);
       router.replace("/login");
