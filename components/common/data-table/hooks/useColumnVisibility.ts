@@ -8,8 +8,13 @@ export interface UseColumnVisibilityReturn<T> {
   handleColumnVisibilityToggle: (columnKey: string, isVisible: boolean) => void;
 }
 
-function deriveStorageKey(title: string | undefined): string {
-  const baseKey = title
+function deriveStorageKey(
+  title: string | undefined,
+  storageKeyOverride?: string
+): string {
+  const baseKey = storageKeyOverride
+    ? `customTable_${storageKeyOverride}`
+    : title
     ? `customTable_${title.replace(/\s+/g, "_")}`
     : "customTable_default";
   return `${baseKey}_visibleColumns`;
@@ -17,9 +22,15 @@ function deriveStorageKey(title: string | undefined): string {
 
 export function useColumnVisibility<T extends Record<string, unknown>>(
   columns: Column<T>[],
-  title: string | undefined
+  title: string | undefined,
+  storageKeyOverride?: string,
+  /** When false, all columns are always shown and nothing is read/written to storage. */
+  enabled: boolean = true
 ): UseColumnVisibilityReturn<T> {
-  const storageKey = React.useMemo(() => deriveStorageKey(title), [title]);
+  const storageKey = React.useMemo(
+    () => deriveStorageKey(title, storageKeyOverride),
+    [title, storageKeyOverride]
+  );
 
   const keyToHeaderMap = React.useMemo(() => {
     const map = new Map<string, string>();
@@ -30,9 +41,11 @@ export function useColumnVisibility<T extends Record<string, unknown>>(
   }, [columns]);
 
   const [visibleColumns, setVisibleColumns] = React.useState<Set<string>>(() => {
-    if (typeof window !== "undefined") {
+    if (enabled && typeof window !== "undefined") {
       try {
-        const stored = localStorage.getItem(deriveStorageKey(title));
+        const stored = localStorage.getItem(
+          deriveStorageKey(title, storageKeyOverride)
+        );
         if (stored) {
           const parsed = JSON.parse(stored) as string[];
           const storedSet = new Set(parsed);
@@ -61,7 +74,7 @@ export function useColumnVisibility<T extends Record<string, unknown>>(
 
   // Persist to localStorage whenever visible columns change
   React.useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (enabled && typeof window !== "undefined") {
       try {
         const headerNames = Array.from(visibleColumns)
           .map((key) => keyToHeaderMap.get(key))
@@ -71,7 +84,7 @@ export function useColumnVisibility<T extends Record<string, unknown>>(
         console.error("Error saving column visibility to localStorage:", error);
       }
     }
-  }, [visibleColumns, storageKey, keyToHeaderMap]);
+  }, [visibleColumns, storageKey, keyToHeaderMap, enabled]);
 
   // Sync visible columns when the columns prop changes
   const prevColumnsRef = React.useRef<Column<T>[]>([]);
@@ -105,7 +118,9 @@ export function useColumnVisibility<T extends Record<string, unknown>>(
       if (isFirstRun) {
         if (typeof window !== "undefined") {
           try {
-            const stored = localStorage.getItem(deriveStorageKey(title));
+            const stored = localStorage.getItem(
+          deriveStorageKey(title, storageKeyOverride)
+        );
             if (stored) {
               const parsed = JSON.parse(stored) as string[];
               const storedSet = new Set(parsed);
@@ -146,7 +161,7 @@ export function useColumnVisibility<T extends Record<string, unknown>>(
       prevColumnsRef.current = columns;
       return next;
     });
-  }, [columns, title]);
+  }, [columns, title, storageKeyOverride]);
 
   const handleColumnVisibilityToggle = React.useCallback(
     (columnKey: string, isVisible: boolean) => {
@@ -172,8 +187,9 @@ export function useColumnVisibility<T extends Record<string, unknown>>(
   );
 
   const visibleColumnsList = React.useMemo(
-    () => columns.filter((col) => visibleColumns.has(col.key)),
-    [columns, visibleColumns]
+    () =>
+      enabled ? columns.filter((col) => visibleColumns.has(col.key)) : columns,
+    [columns, visibleColumns, enabled]
   );
 
   return { visibleColumns, visibleColumnsList, handleColumnVisibilityToggle };

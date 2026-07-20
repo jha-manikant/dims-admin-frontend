@@ -1,4 +1,6 @@
 import { UploadedDataFile } from "@/components/data-transfer-template/dataTransferTemplateUtils";
+import { DataPointMappingEntity } from "@/lib/dims/mappings";
+import type { DropdownRef } from "@/lib/dims/types";
 
 export interface DataPoint {
   id: string;
@@ -6,6 +8,10 @@ export interface DataPoint {
   mandatory: boolean;
   /** Column name this data point expects, used to seed an initial mapping. */
   expectedColumn?: string;
+  /** True when the source mapping marked this a dropdown field. */
+  isDropdown?: boolean;
+  /** Dropdown reference carried from the mapping (for a future value picker). */
+  dropdown?: DropdownRef;
 }
 
 export interface DataPointSection {
@@ -21,58 +27,26 @@ export interface DataPointMapping {
 
 export type DataPointMappings = Record<string, DataPointMapping>;
 
-// Default DIMS data-point catalog, grouped by page. The catalog is keyed off the
-// docket type per the spec; until per-docket catalogs exist, every docket uses
-// this default set.
-const DEFAULT_SECTIONS: DataPointSection[] = [
-  {
-    page: "Participant Profile",
-    dataPoints: [
-      { id: "first_name", label: "First Name", mandatory: true, expectedColumn: "first_name" },
-      { id: "last_name", label: "Last Name", mandatory: true, expectedColumn: "last_name" },
-      { id: "dob", label: "Date of Birth", mandatory: true, expectedColumn: "dob" },
-      { id: "gender", label: "Gender", mandatory: false, expectedColumn: "gender" },
-      { id: "race", label: "Race", mandatory: false, expectedColumn: "race" },
-      { id: "ethnicity", label: "Ethnicity", mandatory: false, expectedColumn: "ethnicity" },
-    ],
-  },
-  {
-    page: "Address Information",
-    dataPoints: [
-      { id: "address_1", label: "Address Line 1", mandatory: false, expectedColumn: "address1" },
-      { id: "address_2", label: "Address Line 2", mandatory: false, expectedColumn: "address2" },
-      { id: "city", label: "City", mandatory: false, expectedColumn: "city" },
-      { id: "state", label: "State", mandatory: false, expectedColumn: "state" },
-      { id: "zip", label: "Zip Code", mandatory: false, expectedColumn: "zip" },
-    ],
-  },
-  {
-    page: "Contact Information",
-    dataPoints: [
-      { id: "phone", label: "Phone", mandatory: false, expectedColumn: "phone" },
-      { id: "email", label: "Email", mandatory: false, expectedColumn: "email" },
-      { id: "emergency_contact", label: "Emergency Contact", mandatory: false },
-    ],
-  },
-  {
-    page: "Supervision Details",
-    dataPoints: [
-      { id: "case_number", label: "Case Number", mandatory: true, expectedColumn: "case_number" },
-      { id: "docket_number", label: "Docket Number", mandatory: false, expectedColumn: "docket_number" },
-      { id: "supervision_start", label: "Supervision Start", mandatory: false, expectedColumn: "supervision_start" },
-      { id: "supervision_end", label: "Supervision End", mandatory: false, expectedColumn: "supervision_end" },
-      { id: "officer", label: "Supervising Officer", mandatory: false, expectedColumn: "officer" },
-    ],
-  },
-];
-
-// Per-docket catalogs can be registered here later; everything falls back to the
-// default set for now.
-const SECTIONS_BY_DOCKET: Record<string, DataPointSection[]> = {};
-
-/** Returns the data-point sections to display for the given docket type. */
-export function getDataPointSections(docketType?: string): DataPointSection[] {
-  return (docketType && SECTIONS_BY_DOCKET[docketType]) || DEFAULT_SECTIONS;
+/**
+ * Projects a saved data-point mapping into the Step 3 section view model. The
+ * data point ids are the mapping's own UUIDs, so they stay globally unique
+ * across pages — the file/column `DataPointMappings` keyed by id and the
+ * per-page `CollapsibleSection` keys remain correct.
+ */
+export function mappingsToSections(
+  mapping: DataPointMappingEntity
+): DataPointSection[] {
+  return mapping.pages.map((page) => ({
+    page: page.pageName,
+    dataPoints: page.dataPoints.map((dp) => ({
+      id: dp.id,
+      label: dp.legibleName,
+      mandatory: dp.mandatory,
+      expectedColumn: dp.dbColumnName || undefined,
+      isDropdown: dp.isDropdown,
+      dropdown: dp.dropdown,
+    })),
+  }));
 }
 
 /**

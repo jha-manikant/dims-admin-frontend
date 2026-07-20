@@ -19,6 +19,10 @@ function DataTransferTemplatePage() {
     removeUploadedFile,
     mappings,
     setMappings,
+    mappingFiles,
+    setMappingFiles,
+    valueMappingRows,
+    setValueMappingRows,
     templates,
     setTemplates,
     saveTemplate,
@@ -63,7 +67,15 @@ function DataTransferTemplatePage() {
           />
         )}
         {currentStep === 4 && (
-          <UploadMappingFileStep onBack={goBack} onSave={saveTemplate} />
+          <UploadMappingFileStep
+            docketType={templateDetails?.docketType}
+            mappingFiles={mappingFiles}
+            setMappingFiles={setMappingFiles}
+            rows={valueMappingRows}
+            setRows={setValueMappingRows}
+            onBack={goBack}
+            onSave={saveTemplate}
+          />
         )}
       </div>
 

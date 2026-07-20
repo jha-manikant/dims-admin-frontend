@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   BarChart3,
   FileText,
+  Waypoints,
 } from "lucide-react";
 
 export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
@@ -42,6 +43,12 @@ export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
     label: "Data Transfer Template",
     icon: FileText,
     href: "/data-transfer-template",
+  },
+  {
+    id: 18,
+    label: "Map Data Points",
+    icon: Waypoints,
+    href: "/manage-data-points",
   },
   {
     id: 1,

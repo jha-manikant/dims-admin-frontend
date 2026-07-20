@@ -3,13 +3,15 @@
 import { useCallback, useMemo, useState } from "react";
 import {
   DataTransferTemplate,
-  dataTransferTemplateDummyData,
   TEMPLATE_WIZARD_STEPS,
   TemplateDetailsFormValues,
   UploadedDataFile,
 } from "@/components/data-transfer-template/dataTransferTemplateUtils";
-import { seedUploadedFiles } from "@/components/data-transfer-template/steps/uploadDataFilesUtils";
 import { DataPointMappings } from "@/components/data-transfer-template/steps/mapDataPointsUtils";
+import {
+  MappingFileMeta,
+  ValueMappingRow,
+} from "@/components/data-transfer-template/steps/uploadMappingFileUtils";
 import { useAuth } from "@/contexts/AuthContext";
 
 const TOTAL_STEPS = TEMPLATE_WIZARD_STEPS.length;
@@ -26,17 +28,22 @@ export function useTemplateWizard() {
   const [currentStep, setCurrentStep] = useState(1);
   const [templateDetails, setTemplateDetails] =
     useState<TemplateDetailsFormValues | null>(null);
-  const [uploadedFiles, setUploadedFiles] =
-    useState<UploadedDataFile[]>(seedUploadedFiles);
+  // Starts empty; the user uploads their own data files in step 2.
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedDataFile[]>([]);
   // Step 3 data-point mappings. Lifted here (rather than living in the step) so
   // the user's mappings survive navigating away to step 4 and back. `null` means
   // the step hasn't seeded its initial mappings yet.
   const [mappings, setMappings] = useState<DataPointMappings | null>(null);
-  // The Template List shown beside step 1. Owned here so a template saved in
-  // step 4 persists after the wizard resets and the list re-renders.
-  const [templates, setTemplates] = useState<DataTransferTemplate[]>(
-    dataTransferTemplateDummyData
+  // Step 4 — the uploaded mapping files and the value-mapping rows. Lifted here
+  // (like uploadedFiles/mappings) so edits survive navigating away and back.
+  // Start empty; rows auto-generate when the user uploads a mapping file.
+  const [mappingFiles, setMappingFiles] = useState<MappingFileMeta[]>([]);
+  const [valueMappingRows, setValueMappingRows] = useState<ValueMappingRow[]>(
+    []
   );
+  // The Template List shown beside step 1. Starts empty; templates saved in
+  // step 4 are added here and persist after the wizard resets.
+  const [templates, setTemplates] = useState<DataTransferTemplate[]>([]);
 
   const createdBy = useMemo(
     () =>
@@ -79,8 +86,10 @@ export function useTemplateWizard() {
   /** Clears all collected wizard data and returns to step 1. */
   const resetWizard = useCallback(() => {
     setTemplateDetails(null);
-    setUploadedFiles(seedUploadedFiles);
+    setUploadedFiles([]);
     setMappings(null);
+    setMappingFiles([]);
+    setValueMappingRows([]);
     setCurrentStep(1);
   }, []);
 
@@ -111,6 +120,10 @@ export function useTemplateWizard() {
     removeUploadedFile,
     mappings,
     setMappings,
+    mappingFiles,
+    setMappingFiles,
+    valueMappingRows,
+    setValueMappingRows,
     templates,
     setTemplates,
     saveTemplate,

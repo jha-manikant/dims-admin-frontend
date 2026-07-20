@@ -38,6 +38,16 @@ export interface DataTableProps<T> {
   emptyMessage?: string;
   itemsPerPageOptions?: number[];
   title?: string;
+  /**
+   * Overrides the localStorage key for column-visibility. Pass a unique value for
+   * title-less tables so they don't share the app-wide `customTable_default` bucket.
+   */
+  storageKey?: string;
+  /**
+   * When false, every column is always shown and column-visibility isn't persisted
+   * (no "Columns" selector, no localStorage). Use for tables that must not hide columns.
+   */
+  enableColumnVisibility?: boolean;
   selectedItemName?: string;
   onSearch?: (value: string) => void;
   onFilter?: () => void;
@@ -80,6 +90,8 @@ export function DataTable<T extends Record<string, unknown>>({
   emptyMessage = "No data available",
   itemsPerPageOptions,
   title,
+  storageKey,
+  enableColumnVisibility = true,
   selectedItemName = "item",
   onFilter,
   clientPagination = true,
@@ -124,16 +136,20 @@ export function DataTable<T extends Record<string, unknown>>({
 
   // Column visibility
   const { visibleColumns, visibleColumnsList, handleColumnVisibilityToggle } =
-    useColumnVisibility(columns, title);
+    useColumnVisibility(columns, title, storageKey, enableColumnVisibility);
 
   // Column search
-  // resetPage is wired via a stable ref to break the circular dep with usePagination
+  // resetPage is wired via a stable ref to break the circular dep with usePagination.
+  // The wrapper MUST be referentially stable (useCallback) — useColumnSearch lists it
+  // in an effect's deps, so a new arrow each render would fire that effect (and reset
+  // the page to 1) on every render, making it impossible to stay on any page but 1.
   const resetPageRef = useRef<() => void>(() => {});
+  const stableResetPage = React.useCallback(() => resetPageRef.current(), []);
   const { columnSearch, handleColumnSearchChange } = useColumnSearch(
     columns,
     onColumnSearch,
     onPageChange,
-    () => resetPageRef.current()
+    stableResetPage
   );
 
   // Filtered data

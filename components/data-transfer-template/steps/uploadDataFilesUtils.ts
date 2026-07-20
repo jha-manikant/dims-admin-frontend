@@ -11,24 +11,52 @@ export function getDataFileType(name: string): UploadedDataFile["type"] | null {
   return null;
 }
 
+/** Cap on distinct values captured per column (keeps the Source Value dropdown sane). */
+const MAX_COLUMN_VALUES = 50;
+
 /**
- * Reads the column headers (first row of the first sheet) from an uploaded
- * CSV or XLSX file. Parsing happens in-browser via SheetJS; the library is
- * dynamically imported so it only loads when a file is actually uploaded.
+ * Reads the column headers and a sample of distinct values per column (first
+ * sheet) from an uploaded CSV or XLSX file. Parsing happens in-browser via
+ * SheetJS; the library is dynamically imported so it only loads on upload.
  */
-export async function extractColumnHeaders(file: File): Promise<string[]> {
+export async function parseDataFile(
+  file: File
+): Promise<{ columns: string[]; columnValues: Record<string, string[]> }> {
   const { read, utils } = await import("xlsx");
   const buffer = await file.arrayBuffer();
   const workbook = read(buffer, { type: "array" });
   const firstSheetName = workbook.SheetNames[0];
-  if (!firstSheetName) return [];
+  if (!firstSheetName) return { columns: [], columnValues: {} };
   const sheet = workbook.Sheets[firstSheetName];
   const rows = utils.sheet_to_json<unknown[]>(sheet, {
     header: 1,
     blankrows: false,
   });
-  const headerRow = rows[0] ?? [];
-  return headerRow.map((h) => String(h ?? "").trim()).filter(Boolean);
+
+  const headerRow = (rows[0] ?? []) as unknown[];
+  const columns = headerRow
+    .map((h) => String(h ?? "").trim())
+    .filter(Boolean);
+
+  const seen: Record<string, Set<string>> = {};
+  columns.forEach((c) => (seen[c] = new Set()));
+  for (let r = 1; r < rows.length; r++) {
+    const row = (rows[r] ?? []) as unknown[];
+    columns.forEach((col, i) => {
+      if (seen[col].size >= MAX_COLUMN_VALUES) return;
+      const val = String(row[i] ?? "").trim();
+      if (val) seen[col].add(val);
+    });
+  }
+
+  const columnValues: Record<string, string[]> = {};
+  columns.forEach((c) => (columnValues[c] = [...seen[c]]));
+  return { columns, columnValues };
+}
+
+/** Reads just the column headers (first row of the first sheet). */
+export async function extractColumnHeaders(file: File): Promise<string[]> {
+  return (await parseDataFile(file)).columns;
 }
 
 /**

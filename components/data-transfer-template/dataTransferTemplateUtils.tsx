@@ -1,11 +1,7 @@
 import { Column } from "@/components/common/data-table/types";
-import {
-  HoverDropdownMenu,
-  MenuItem,
-} from "@/components/common/HoverDropdownMenu";
 import IconButton from "@/components/common/IconButton";
 import { StepperStep } from "@/components/common/Stepper";
-import { Copy, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Copy, Pencil, Trash2 } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -20,13 +16,9 @@ export interface DataTransferTemplate {
 
 export interface TemplateDetailsFormValues {
   templateName: string;
-  /** Global Entity id (drives the docket list). From the Survey Management API. */
-  entityId: string;
-  /** Global Entity display name, resolved on select for the Template List. */
-  entityName: string;
-  /** Program (docket) id from the Survey Management API. */
+  /** Docket (program) id. Static for now; a docket API will source these. */
   docketType: string;
-  /** Program (docket) display name, resolved on select for the Template List. */
+  /** Docket display name, resolved on select for the Template List. */
   docketName: string;
 }
 
@@ -58,8 +50,8 @@ export const TEMPLATE_WIZARD_STEPS: StepperStep[] = [
   { label: "Upload Mapping File" },
 ];
 
-// Entity and Docket (Program) options are fetched from the Survey Management API
-// at runtime — see `hooks/useSurveyLookups.ts` and `steps/TemplateDetailsStep`.
+// Docket Type options are a static list for now (see `steps/TemplateDetailsStep`)
+// and will be sourced from a docket API once it's available.
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -89,25 +81,7 @@ export const createTemplateColumns = (
   perms: TemplateColumnPerms = {}
 ): Column<Record<string, unknown>>[] => {
   const { canCopy = true, canEdit = true, canDelete = true } = perms;
-
-  const menuItems: MenuItem[] = [
-    ...(canCopy
-      ? [{ label: "Copy", action: "copy", icon: <Copy size={16} /> }]
-      : []),
-    ...(canEdit
-      ? [{ label: "Edit", action: "edit", icon: <Pencil size={16} /> }]
-      : []),
-    ...(canDelete
-      ? [
-          {
-            label: "Delete",
-            action: "delete",
-            icon: <Trash2 size={16} />,
-            className: "text-dims-red",
-          },
-        ]
-      : []),
-  ];
+  const hasActions = canCopy || canEdit || canDelete;
 
   const columns: Column<DataTransferTemplate>[] = [
     {
@@ -138,31 +112,43 @@ export const createTemplateColumns = (
       searchable: true,
       minWidth: "180px",
     },
-    ...(menuItems.length > 0
+    ...(hasActions
       ? ([
           {
             key: "actions",
             header: "Actions",
             sortable: false,
             searchable: false,
-            width: "100px",
-            minWidth: "100px",
+            width: "130px",
+            minWidth: "130px",
             render: (_value, row) => (
-              <HoverDropdownMenu
-                trigger={
+              <div className="flex items-center gap-1">
+                {canCopy && (
                   <IconButton
-                    icon={MoreVertical}
-                    iconSize={18}
-                    variant="outlined"
-                    aria-label="Template actions"
+                    icon={Copy}
+                    iconSize={16}
+                    tooltip="Copy"
+                    onClick={() => onAction("copy", row)}
                   />
-                }
-                menuItems={menuItems}
-                onAction={(action) =>
-                  onAction(action as TemplateRowAction, row)
-                }
-                align="right"
-              />
+                )}
+                {canEdit && (
+                  <IconButton
+                    icon={Pencil}
+                    iconSize={16}
+                    tooltip="Edit"
+                    onClick={() => onAction("edit", row)}
+                  />
+                )}
+                {canDelete && (
+                  <IconButton
+                    icon={Trash2}
+                    iconSize={16}
+                    color="red"
+                    tooltip="Delete"
+                    onClick={() => onAction("delete", row)}
+                  />
+                )}
+              </div>
             ),
           },
         ] as Column<DataTransferTemplate>[])
