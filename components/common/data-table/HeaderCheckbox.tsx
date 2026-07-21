@@ -1,6 +1,5 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import { Check, Minus } from "lucide-react";
 
 export interface HeaderCheckboxProps {
   selectAll: boolean;
@@ -31,25 +30,12 @@ export function HeaderCheckbox({
         }
         disabled={disabled}
         className={cn(
-          "appearance-none h-3.5 w-3.5 rounded border-2 relative z-0 focus:ring-0 focus:ring-offset-0",
-          !disabled && "cursor-pointer",
-          isChecked || showIndeterminate
-            ? "bg-secondary border-secondary"
-            : "bg-transparent border-gray"
+          // bg-white matches the row checkboxes, which would otherwise differ
+          // against the header's tinted background.
+          "h-3.5 w-3.5 bg-white",
+          !disabled && "cursor-pointer"
         )}
       />
-      {isChecked && (
-        <Check
-          className="absolute h-3 w-3 text-white pointer-events-none z-10"
-          strokeWidth={3.5}
-        />
-      )}
-      {showIndeterminate && (
-        <Minus
-          className="absolute h-3 w-3 text-white pointer-events-none z-10"
-          strokeWidth={3.5}
-        />
-      )}
     </label>
   );
 }

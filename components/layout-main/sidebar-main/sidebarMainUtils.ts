@@ -15,6 +15,7 @@ import {
   BarChart3,
   FileText,
   Waypoints,
+  DatabaseZap,
 } from "lucide-react";
 
 export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
@@ -37,6 +38,12 @@ export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
     icon: ShieldCheck,
     href: "/admin/roles",
     requiredPermission: PERMISSIONS.RolesView,
+  },
+  {
+    id: 19,
+    label: "Data Onboarding",
+    icon: DatabaseZap,
+    href: "/data-onboarding",
   },
   {
     id: 17,

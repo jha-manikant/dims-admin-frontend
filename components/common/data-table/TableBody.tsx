@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import { Check, ChevronDown, Ellipsis } from "lucide-react";
+import { ChevronDown, Ellipsis } from "lucide-react";
 import * as React from "react";
 import { TableBodyProps } from "./types";
 import { Typography } from "../../ui/typography";
@@ -91,19 +91,8 @@ export function TableBody<T extends Record<string, unknown>>({
                       onCheckedChange={(checked) =>
                         onRowSelect?.(row, rowIndex, checked === true)
                       }
-                      className={cn(
-                        "cursor-pointer appearance-none h-3.5 w-3.5 rounded border-2 relative z-0 focus:ring-0 focus:ring-offset-0",
-                        isSelected
-                          ? "bg-secondary border-none"
-                          : "bg-transparent border-gray"
-                      )}
+                      className="h-3.5 w-3.5 cursor-pointer bg-white"
                     />
-                    {isSelected && (
-                      <Check
-                        className="absolute h-3 w-3 text-white pointer-events-none z-10"
-                        strokeWidth={2.5}
-                      />
-                    )}
                   </label>
                 </div>
               )}

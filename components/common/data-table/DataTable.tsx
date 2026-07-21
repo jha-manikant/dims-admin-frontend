@@ -32,6 +32,11 @@ export interface DataTableProps<T> {
   onPageChange?: (page: number) => void;
   onItemsPerPageChange?: (itemsPerPage: number) => void;
   className?: string;
+  /**
+   * Classes for the outer grid wrapper. Use to override its default bottom
+   * margin when the table is followed closely by other content.
+   */
+  containerClassName?: string;
   rowKey?: (row: T) => string | number;
   showCheckbox?: boolean;
   showActions?: boolean;
@@ -84,6 +89,7 @@ export function DataTable<T extends Record<string, unknown>>({
   onPageChange,
   onItemsPerPageChange,
   className,
+  containerClassName,
   rowKey,
   showCheckbox = true,
   showActions = true,
@@ -244,7 +250,12 @@ export function DataTable<T extends Record<string, unknown>>({
 
   // Render
   return (
-    <div className="w-full grid grid-cols-8 gap-3 transition-all mb-20">
+    <div
+      className={cn(
+        "w-full grid grid-cols-8 gap-3 transition-all mb-20",
+        containerClassName
+      )}
+    >
       <div
         className={cn(
           "w-full bg-[#F4F6F8] rounded-lg transition-all h-fit",
