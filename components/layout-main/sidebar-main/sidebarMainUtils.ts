@@ -50,6 +50,7 @@ export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
     label: "Data Transfer Template",
     icon: FileText,
     href: "/data-transfer-template",
+    requiredPermission: PERMISSIONS.DataTransferTemplatesView,
   },
   {
     id: 18,

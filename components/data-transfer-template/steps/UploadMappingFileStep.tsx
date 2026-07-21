@@ -54,8 +54,11 @@ interface UploadMappingFileStepProps {
   rows: ValueMappingRow[];
   setRows: Dispatch<SetStateAction<ValueMappingRow[]>>;
   onBack: () => void;
-  /** Persists the template, resets the wizard and returns to step 1. */
-  onSave: () => void;
+  /** Persists the template as a draft or a final record, then resets the wizard. */
+  onSave: (status: "draft" | "final") => void;
+  /** Whether the user may save at all (hides both save actions when false). */
+  canSave?: boolean;
+  isSaving?: boolean;
 }
 
 export default function UploadMappingFileStep({
@@ -66,6 +69,8 @@ export default function UploadMappingFileStep({
   setRows,
   onBack,
   onSave,
+  canSave = true,
+  isSaving = false,
 }: UploadMappingFileStepProps) {
   const { toast, toastError, toastSuccess } = useToast();
   const { mappings: docketMappings, isLoading: mappingsLoading } =
@@ -223,6 +228,9 @@ export default function UploadMappingFileStep({
   const handlePlaceholder = (title: string) =>
     toast({ variant: "default", title, description: "This will be available soon." });
 
+  // Saving as `final` requires every row mapped — the same rule the server
+  // enforces, checked here first so the user gets an instant, specific message.
+  // Drafts intentionally skip this.
   const handleSaveTemplate = () => {
     if (summary.errors > 0) {
       toast({
@@ -232,8 +240,7 @@ export default function UploadMappingFileStep({
       });
       return;
     }
-    toastSuccess("Template saved", "All details, files and mappings were saved.");
-    onSave();
+    onSave("final");
   };
 
   const columns = useMemo(
@@ -433,17 +440,20 @@ export default function UploadMappingFileStep({
           <ArrowLeft />
           Back
         </Button>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() =>
-              toastSuccess("Draft saved", "Your template was saved as a draft.")
-            }
-          >
-            Save as Draft
-          </Button>
-          <Button onClick={handleSaveTemplate}>Save Template</Button>
-        </div>
+        {canSave && (
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => onSave("draft")}
+              disabled={isSaving}
+            >
+              {isSaving ? "Saving…" : "Save as Draft"}
+            </Button>
+            <Button onClick={handleSaveTemplate} disabled={isSaving}>
+              {isSaving ? "Saving…" : "Save Template"}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

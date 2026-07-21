@@ -2,10 +2,8 @@
 
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { DataTable } from "@/components/common/data-table/DataTable";
-import { useToast } from "@/components/common/toast/useToast";
 import { Button } from "@/components/ui/button";
-import { PlusIcon } from "lucide-react";
-import { Dispatch, SetStateAction, useState } from "react";
+import { useState } from "react";
 import {
   createTemplateColumns,
   DataTransferTemplate,
@@ -13,24 +11,29 @@ import {
 } from "./dataTransferTemplateUtils";
 
 interface DataTransferTemplateDTProps {
-  /** The templates to list; owned by the parent so saved templates persist. */
   data: DataTransferTemplate[];
-  /** Updates the templates list (copy/delete and external saves flow through this). */
-  onDataChange: Dispatch<SetStateAction<DataTransferTemplate[]>>;
-  /** Invoked by the "Add Template" button (e.g. to focus/reset the wizard). */
-  onAdd?: () => void;
-  /** Invoked when a row's Edit action is chosen. */
-  onEdit?: (row: DataTransferTemplate) => void;
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
+  /** Loads the template into the wizard for editing. */
+  onEdit: (row: DataTransferTemplate) => void;
+  /** Loads the template into the wizard as a new, unsaved copy. */
+  onCopy: (row: DataTransferTemplate) => void;
+  onDelete: (id: string) => void;
+  /** Whether the current user can add/edit/copy/delete. */
+  canManage: boolean;
 }
 
 function DataTransferTemplateDT({
   data,
-  onDataChange,
-  onAdd,
+  isLoading,
+  isError,
+  onRetry,
   onEdit,
+  onCopy,
+  onDelete,
+  canManage,
 }: DataTransferTemplateDTProps) {
-  const { toast, toastSuccess } = useToast();
-
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [sortColumn, setSortColumn] = useState<string | undefined>();
@@ -49,75 +52,45 @@ function DataTransferTemplateDT({
     action: TemplateRowAction,
     row: DataTransferTemplate
   ) => {
-    if (action === "copy") {
-      // "Copy" duplicates an existing template.
-      const duplicate: DataTransferTemplate = {
-        ...row,
-        id: `${row.id}-copy-${data.length + 1}`,
-        templateName: `${row.templateName} (Copy)`,
-      };
-      onDataChange((prev) => [duplicate, ...prev]);
-      toastSuccess("Template copied", `"${row.templateName}" was duplicated.`);
-      return;
-    }
-
-    if (action === "edit") {
-      if (onEdit) {
-        onEdit(row);
-      } else {
-        toast({
-          variant: "default",
-          title: "Edit Template",
-          description: "Editing will be available in an upcoming step.",
-        });
-      }
-      return;
-    }
-
-    if (action === "delete") {
-      setPendingDelete(row);
-    }
+    if (action === "copy") onCopy(row);
+    else if (action === "edit") onEdit(row);
+    else if (action === "delete") setPendingDelete(row);
   };
 
   const confirmDelete = () => {
     if (!pendingDelete) return;
-    onDataChange((prev) => prev.filter((t) => t.id !== pendingDelete.id));
-    toastSuccess(
-      "Template deleted",
-      `"${pendingDelete.templateName}" was removed.`
-    );
+    onDelete(pendingDelete.id);
   };
 
-  const handleAdd = () => {
-    if (onAdd) {
-      onAdd();
-    } else {
-      toast({
-        variant: "default",
-        title: "Add Template",
-        description:
-          "Use the Template Details form above to create a template.",
-      });
-    }
-  };
+  if (isError) {
+    return (
+      <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-6 text-sm text-red-700">
+        <p className="font-medium">Couldn’t load templates.</p>
+        <p className="mt-0.5 text-xs text-red-600">
+          Something went wrong fetching the template list. Please try again.
+        </p>
+        <Button variant="outline" className="mt-3" onClick={onRetry}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <>
       <DataTable
         title="Template List"
         selectedItemName="Template"
-        actionTop={
-          [
-            // <Button variant="default" key="add-template" onClick={handleAdd}>
-            //   <PlusIcon />
-            //   Add Template
-            // </Button>,
-          ]
-        }
-        columns={createTemplateColumns(handleRowAction)}
+        columns={createTemplateColumns(handleRowAction, {
+          canCopy: canManage,
+          canEdit: canManage,
+          canDelete: canManage,
+        })}
         data={data as unknown as Record<string, unknown>[]}
         showActions={false}
         showCheckbox={false}
+        isLoading={isLoading}
+        emptyMessage="No templates yet. Complete the steps above to save your first one."
         onSort={handleSort}
         sortColumn={sortColumn}
         sortDirection={sortDirection}

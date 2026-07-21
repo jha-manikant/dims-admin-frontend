@@ -1,18 +1,18 @@
 import { Column } from "@/components/common/data-table/types";
 import IconButton from "@/components/common/IconButton";
+import StatusChip from "@/components/common/StatusChip";
 import { StepperStep } from "@/components/common/Stepper";
+import type { DataTransferTemplateSummary } from "@/lib/api/dataTransferTemplates";
 import { Copy, Pencil, Trash2 } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-export interface DataTransferTemplate {
-  id: string;
-  templateName: string;
-  docketType: string;
-  /** ISO timestamp; rendered via `formatTemplateDate`. */
-  createdOn: string;
-  createdBy: string;
-}
+/**
+ * The Template List row. Sourced from the API (`DataTransferTemplateSummary`);
+ * re-exported under the feature's own name so components don't reach into the
+ * API layer for it.
+ */
+export type DataTransferTemplate = DataTransferTemplateSummary;
 
 export interface TemplateDetailsFormValues {
   templateName: string;
@@ -92,11 +92,26 @@ export const createTemplateColumns = (
       minWidth: "280px",
     },
     {
-      key: "docketType",
+      key: "docketName",
       header: "Docket Type",
       sortable: true,
       searchable: true,
       minWidth: "180px",
+      render: (_value, row) => row.docketName || row.docketType,
+    },
+    {
+      key: "status",
+      header: "Status",
+      sortable: true,
+      searchable: false,
+      width: "120px",
+      minWidth: "120px",
+      render: (_value, row) =>
+        row.status === "final" ? (
+          <StatusChip label="Final" color="green" />
+        ) : (
+          <StatusChip label="Draft" color="yellow" />
+        ),
     },
     {
       key: "createdOn",
@@ -157,36 +172,3 @@ export const createTemplateColumns = (
 
   return columns as unknown as Column<Record<string, unknown>>[];
 };
-
-// ─── Dummy data (mirrors the design) ───────────────────────────────────────────
-
-export const dataTransferTemplateDummyData: DataTransferTemplate[] = [
-  {
-    id: "1",
-    templateName: "TC - Participant Import Template",
-    docketType: "Adult Docket",
-    createdOn: "2026-06-19T20:24:00",
-    createdBy: "Bhavika Negi",
-  },
-  {
-    id: "2",
-    templateName: "DUI - Case Import Template",
-    docketType: "DUI",
-    createdOn: "2026-06-18T11:52:00",
-    createdBy: "Manikant Jha",
-  },
-  {
-    id: "3",
-    templateName: "Probation – Supervision Template",
-    docketType: "Probation",
-    createdOn: "2026-06-18T13:15:00",
-    createdBy: "Tanuja Pawar",
-  },
-  {
-    id: "4",
-    templateName: "LIMS – Lab Results Template",
-    docketType: "LIMS",
-    createdOn: "2026-06-18T11:53:00",
-    createdBy: "Vivek Jha",
-  },
-];

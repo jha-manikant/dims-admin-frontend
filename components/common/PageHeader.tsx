@@ -20,7 +20,7 @@ function PageHeader({
       )}
     >
       <div>
-        <Typography as="h2" size="xl">
+        <Typography as="h2" size="xl" className="font-semibold">
           {pageTitle}
         </Typography>
       </div>

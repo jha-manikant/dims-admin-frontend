@@ -106,6 +106,10 @@ export const PERMISSIONS = {
   // ─── Map Data Points  (app/manage-data-points) ───────────────────────────
   DataPointMappingsView: "DataPointMappings.View",
   DataPointMappingsManage: "DataPointMappings.Manage",
+
+  // ─── Data Transfer Templates  (app/data-transfer-template) ───────────────
+  DataTransferTemplatesView: "DataTransferTemplates.View",
+  DataTransferTemplatesManage: "DataTransferTemplates.Manage",
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

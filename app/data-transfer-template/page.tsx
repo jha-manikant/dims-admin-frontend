@@ -1,92 +1,76 @@
 "use client";
 
+import NoAccessCard from "@/components/auth/NoAccessCard";
 import PageHeader from "@/components/common/PageHeader";
-import { Stepper } from "@/components/common/Stepper";
+import { useToast } from "@/components/common/toast/useToast";
 import DataTransferTemplateDT from "@/components/data-transfer-template/DataTransferTemplateDT";
-import { TEMPLATE_WIZARD_STEPS } from "@/components/data-transfer-template/dataTransferTemplateUtils";
-import { useTemplateWizard } from "@/components/data-transfer-template/hooks/useTemplateWizard";
-import MapDataPointsStep from "@/components/data-transfer-template/steps/MapDataPointsStep";
-import TemplateDetailsStep from "@/components/data-transfer-template/steps/TemplateDetailsStep";
-import UploadDataFilesStep from "@/components/data-transfer-template/steps/UploadDataFilesStep";
-import UploadMappingFileStep from "@/components/data-transfer-template/steps/UploadMappingFileStep";
+import {
+  useDataTransferTemplatesList,
+  useDeleteDataTransferTemplate,
+} from "@/components/data-transfer-template/hooks/useDataTransferTemplatesApi";
+import { Button } from "@/components/ui/button";
+import { useHasPermission } from "@/contexts/AuthContext";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+import { PlusIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 
+/**
+ * Template List. The 4-step wizard lives on its own routes
+ * (`/data-transfer-template/new` and `/data-transfer-template/[id]/edit`), so
+ * this page is purely the listing.
+ */
 function DataTransferTemplatePage() {
-  const {
-    currentStep,
-    templateDetails,
-    uploadedFiles,
-    addUploadedFiles,
-    removeUploadedFile,
-    mappings,
-    setMappings,
-    mappingFiles,
-    setMappingFiles,
-    valueMappingRows,
-    setValueMappingRows,
-    templates,
-    setTemplates,
-    saveTemplate,
-    goToStep,
-    goNext,
-    goBack,
-    handleStep1Next,
-  } = useTemplateWizard();
+  const router = useRouter();
+  const canView = useHasPermission(PERMISSIONS.DataTransferTemplatesView);
+  const canManage = useHasPermission(PERMISSIONS.DataTransferTemplatesManage);
+  const { toastSuccess, toastError } = useToast();
+
+  const listQuery = useDataTransferTemplatesList(canView);
+  const deleteMutation = useDeleteDataTransferTemplate();
+
+  const handleDelete = (id: string) =>
+    deleteMutation.mutate(id, {
+      onSuccess: () => toastSuccess("Template deleted"),
+      onError: (error) => toastError(error, "Failed to delete template"),
+    });
+
+  if (!canView) {
+    return (
+      <NoAccessCard message="You don't have permission to view data transfer templates." />
+    );
+  }
 
   return (
     <div>
-      <PageHeader pageTitle="Data Transfer Template" />
+      <PageHeader
+        pageTitle="Data Transfer Template"
+        actions={
+          canManage
+            ? [
+                <Button
+                  key="new-template"
+                  onClick={() => router.push("/data-transfer-template/new")}
+                >
+                  <PlusIcon />
+                  New Template
+                </Button>,
+              ]
+            : []
+        }
+      />
 
-      <div className="mb-8 px-2">
-        <Stepper steps={TEMPLATE_WIZARD_STEPS} currentStep={currentStep} />
-      </div>
-
-      <div className="mb-8">
-        {currentStep === 1 && (
-          <TemplateDetailsStep
-            onNext={handleStep1Next}
-            defaultValues={templateDetails}
-          />
-        )}
-        {currentStep === 2 && (
-          <UploadDataFilesStep
-            uploadedFiles={uploadedFiles}
-            onAddFiles={addUploadedFiles}
-            onRemoveFile={removeUploadedFile}
-            onBack={goBack}
-            onNext={goNext}
-          />
-        )}
-        {currentStep === 3 && (
-          <MapDataPointsStep
-            docketType={templateDetails?.docketType}
-            uploadedFiles={uploadedFiles}
-            mappings={mappings}
-            onMappingsChange={setMappings}
-            onBack={goBack}
-            onNext={goNext}
-          />
-        )}
-        {currentStep === 4 && (
-          <UploadMappingFileStep
-            docketType={templateDetails?.docketType}
-            mappingFiles={mappingFiles}
-            setMappingFiles={setMappingFiles}
-            rows={valueMappingRows}
-            setRows={setValueMappingRows}
-            onBack={goBack}
-            onSave={saveTemplate}
-          />
-        )}
-      </div>
-
-      {/* The Template List is shown alongside Step 1 only. */}
-      {currentStep === 1 && (
-        <DataTransferTemplateDT
-          data={templates}
-          onDataChange={setTemplates}
-          onAdd={() => goToStep(1)}
-        />
-      )}
+      <DataTransferTemplateDT
+        data={listQuery.data?.items ?? []}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        onRetry={() => listQuery.refetch()}
+        onEdit={(row) => router.push(`/data-transfer-template/${row.id}/edit`)}
+        onCopy={(row) =>
+          router.push(`/data-transfer-template/new?copyFrom=${row.id}`)
+        }
+        onDelete={handleDelete}
+        canManage={canManage}
+      />
     </div>
   );
 }

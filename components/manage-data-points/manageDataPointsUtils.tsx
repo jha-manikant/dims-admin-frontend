@@ -1,13 +1,9 @@
 import { Column } from "@/components/common/data-table/types";
-import {
-  HoverDropdownMenu,
-  MenuItem,
-} from "@/components/common/HoverDropdownMenu";
 import IconButton from "@/components/common/IconButton";
 import { StepperStep } from "@/components/common/Stepper";
 import { formatTemplateDate } from "@/components/data-transfer-template/dataTransferTemplateUtils";
 import { DataPointMappingSummary } from "@/lib/dims/mappings";
-import { Eye, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 
 // ─── Wizard steps ────────────────────────────────────────────────────────────
 
@@ -33,25 +29,7 @@ export const createManageDataPointsColumns = (
   perms: MappingColumnPerms = {}
 ): Column<Record<string, unknown>>[] => {
   const { canView = true, canEdit = true, canDelete = true } = perms;
-
-  const menuItems: MenuItem[] = [
-    ...(canView
-      ? [{ label: "View", action: "view", icon: <Eye size={16} /> }]
-      : []),
-    ...(canEdit
-      ? [{ label: "Edit", action: "edit", icon: <Pencil size={16} /> }]
-      : []),
-    ...(canDelete
-      ? [
-          {
-            label: "Delete",
-            action: "delete",
-            icon: <Trash2 size={16} />,
-            className: "text-dims-red",
-          },
-        ]
-      : []),
-  ];
+  const hasActions = canView || canEdit || canDelete;
 
   const columns: Column<DataPointMappingSummary>[] = [
     {
@@ -98,31 +76,43 @@ export const createManageDataPointsColumns = (
       searchable: true,
       minWidth: "180px",
     },
-    ...(menuItems.length > 0
+    ...(hasActions
       ? ([
           {
             key: "actions",
             header: "Actions",
             sortable: false,
             searchable: false,
-            width: "100px",
-            minWidth: "100px",
+            width: "130px",
+            minWidth: "130px",
             render: (_value, row) => (
-              <HoverDropdownMenu
-                trigger={
+              <div className="flex items-center gap-1">
+                {canView && (
                   <IconButton
-                    icon={MoreVertical}
-                    iconSize={18}
-                    variant="outlined"
-                    aria-label="Mapping actions"
+                    icon={Eye}
+                    iconSize={16}
+                    tooltip="View"
+                    onClick={() => onAction("view", row)}
                   />
-                }
-                menuItems={menuItems}
-                onAction={(action) =>
-                  onAction(action as MappingRowAction, row)
-                }
-                align="right"
-              />
+                )}
+                {canEdit && (
+                  <IconButton
+                    icon={Pencil}
+                    iconSize={16}
+                    tooltip="Edit"
+                    onClick={() => onAction("edit", row)}
+                  />
+                )}
+                {canDelete && (
+                  <IconButton
+                    icon={Trash2}
+                    iconSize={16}
+                    color="red"
+                    tooltip="Delete"
+                    onClick={() => onAction("delete", row)}
+                  />
+                )}
+              </div>
             ),
           },
         ] as Column<DataPointMappingSummary>[])

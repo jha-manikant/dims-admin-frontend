@@ -26,6 +26,9 @@ interface UploadDataFilesStepProps {
   onRemoveFile: (id: string) => void;
   onBack: () => void;
   onNext: () => void;
+  /** Omitted when the user can't save; renders the Save as Draft action when set. */
+  onSaveDraft?: () => void;
+  isSaving?: boolean;
 }
 
 export default function UploadDataFilesStep({
@@ -34,6 +37,8 @@ export default function UploadDataFilesStep({
   onRemoveFile,
   onBack,
   onNext,
+  onSaveDraft,
+  isSaving = false,
 }: UploadDataFilesStepProps) {
   const { toast, toastError } = useToast();
 
@@ -159,10 +164,17 @@ export default function UploadDataFilesStep({
           <ArrowLeft />
           Back
         </Button>
-        <Button onClick={onNext} disabled={uploadedFiles.length === 0}>
-          Next
-          <ArrowRight />
-        </Button>
+        <div className="flex gap-2">
+          {onSaveDraft && (
+            <Button variant="outline" onClick={onSaveDraft} disabled={isSaving}>
+              {isSaving ? "Saving…" : "Save as Draft"}
+            </Button>
+          )}
+          <Button onClick={onNext} disabled={uploadedFiles.length === 0}>
+            Next
+            <ArrowRight />
+          </Button>
+        </div>
       </div>
     </div>
   );

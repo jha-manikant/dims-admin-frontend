@@ -3,50 +3,30 @@
 import NoAccessCard from "@/components/auth/NoAccessCard";
 import PageHeader from "@/components/common/PageHeader";
 import { useToast } from "@/components/common/toast/useToast";
-import AddEditMappingDrawer, {
-  MappingDrawerMode,
-} from "@/components/manage-data-points/addEditMappingDrawer/AddEditMappingDrawer";
 import ManageDataPointsDT from "@/components/manage-data-points/ManageDataPointsDT";
 import { Button } from "@/components/ui/button";
 import { useHasPermission } from "@/contexts/AuthContext";
 import { PERMISSIONS } from "@/lib/auth/permissions";
-import { DataPointMappingSummary } from "@/lib/dims/mappings";
 import {
   useDataPointMappingsList,
   useDeleteDataPointMapping,
 } from "@/lib/dims/useDataPointMappingsApi";
 import { PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
 
+/**
+ * Mapping List. The add/edit/view form lives on its own routes
+ * (`/manage-data-points/new`, `/[id]/edit`, `/[id]`), so this page is purely
+ * the listing.
+ */
 function MapDataPointsPage() {
+  const router = useRouter();
   const canView = useHasPermission(PERMISSIONS.DataPointMappingsView);
   const canManage = useHasPermission(PERMISSIONS.DataPointMappingsManage);
   const { toastSuccess, toastError } = useToast();
 
   const listQuery = useDataPointMappingsList(canView);
   const deleteMutation = useDeleteDataPointMapping();
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [mode, setMode] = useState<MappingDrawerMode>("add");
-  const [mappingId, setMappingId] = useState<string | undefined>();
-
-  const handleAdd = () => {
-    setMappingId(undefined);
-    setMode("add");
-    setIsOpen(true);
-  };
-
-  const handleEdit = (row: DataPointMappingSummary) => {
-    setMappingId(row.id);
-    setMode("edit");
-    setIsOpen(true);
-  };
-
-  const handleView = (row: DataPointMappingSummary) => {
-    setMappingId(row.id);
-    setMode("view");
-    setIsOpen(true);
-  };
 
   const handleDelete = (id: string) =>
     deleteMutation.mutate(id, {
@@ -67,7 +47,10 @@ function MapDataPointsPage() {
         actions={
           canManage
             ? [
-                <Button key="add-mapping" onClick={handleAdd}>
+                <Button
+                  key="add-mapping"
+                  onClick={() => router.push("/manage-data-points/new")}
+                >
                   <PlusIcon />
                   Add a Mapping
                 </Button>,
@@ -81,17 +64,10 @@ function MapDataPointsPage() {
         isLoading={listQuery.isLoading}
         isError={listQuery.isError}
         onRetry={() => listQuery.refetch()}
-        onView={handleView}
-        onEdit={handleEdit}
+        onView={(row) => router.push(`/manage-data-points/${row.id}`)}
+        onEdit={(row) => router.push(`/manage-data-points/${row.id}/edit`)}
         onDelete={handleDelete}
         canManage={canManage}
-      />
-
-      <AddEditMappingDrawer
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        mode={mode}
-        mappingId={mappingId}
       />
     </div>
   );

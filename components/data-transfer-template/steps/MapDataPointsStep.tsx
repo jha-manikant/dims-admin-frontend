@@ -17,7 +17,7 @@ import {
 } from "@/components/data-transfer-template/steps/mapDataPointsUtils";
 import { useDocketMappings } from "@/lib/dims/useDataPointMappingsApi";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
 interface MapDataPointsStepProps {
   docketType?: string;
@@ -25,8 +25,20 @@ interface MapDataPointsStepProps {
   /** Persisted mappings owned by the wizard; `null` until first seeded. */
   mappings: DataPointMappings | null;
   onMappingsChange: (mappings: DataPointMappings) => void;
+  /**
+   * Applies the auto-generated initial mapping. Separate from `onMappingsChange`
+   * so this automatic seeding isn't counted as a user edit by the wizard's
+   * unsaved-changes guard.
+   */
+  onSeedMappings: (mappings: DataPointMappings) => void;
+  /** Which docket mapping drives this step — owned by the wizard so it can be saved. */
+  selectedMappingId?: string;
+  onSelectedMappingChange: (mappingId: string) => void;
   onBack: () => void;
   onNext: () => void;
+  /** Omitted when the user can't save; renders the Save as Draft action when set. */
+  onSaveDraft?: () => void;
+  isSaving?: boolean;
 }
 
 export default function MapDataPointsStep({
@@ -34,8 +46,13 @@ export default function MapDataPointsStep({
   uploadedFiles,
   mappings,
   onMappingsChange,
+  onSeedMappings,
+  selectedMappingId,
+  onSelectedMappingChange,
   onBack,
   onNext,
+  onSaveDraft,
+  isSaving = false,
 }: MapDataPointsStepProps) {
   const { toast, toastError, toastSuccess } = useToast();
 
@@ -48,10 +65,10 @@ export default function MapDataPointsStep({
     refetch: refetchMappings,
   } = useDocketMappings(docketType);
 
-  // Which mapping drives this step. `selectedMappingId` reflects only an explicit
-  // user choice; `activeMapping` falls back to the first mapping, so a stale id
-  // from a previous docket resolves back to the default with no extra effect.
-  const [selectedMappingId, setSelectedMappingId] = useState<string>();
+  // Which mapping drives this step. `selectedMappingId` (owned by the wizard so
+  // it can be persisted) reflects only an explicit user choice; `activeMapping`
+  // falls back to the first mapping, so a stale id from a previous docket
+  // resolves back to the default with no extra effect.
   const activeMapping =
     docketMappings.find((m) => m.id === selectedMappingId) ?? docketMappings[0];
 
@@ -68,8 +85,8 @@ export default function MapDataPointsStep({
     [sections, uploadedFiles]
   );
   useEffect(() => {
-    if (mappings === null) onMappingsChange(seededMappings);
-  }, [mappings, seededMappings, onMappingsChange]);
+    if (mappings === null) onSeedMappings(seededMappings);
+  }, [mappings, seededMappings, onSeedMappings]);
 
   const currentMappings = mappings ?? seededMappings;
 
@@ -196,7 +213,7 @@ export default function MapDataPointsStep({
                     label: m.mappingName,
                   }))}
                   value={activeMapping?.id}
-                  onValueChange={setSelectedMappingId}
+                  onValueChange={onSelectedMappingChange}
                   placeholder="Select a mapping"
                 />
               </div>
@@ -290,10 +307,17 @@ export default function MapDataPointsStep({
           <ArrowLeft />
           Back
         </Button>
-        <Button onClick={handleNext}>
-          Next
-          <ArrowRight />
-        </Button>
+        <div className="flex gap-2">
+          {onSaveDraft && (
+            <Button variant="outline" onClick={onSaveDraft} disabled={isSaving}>
+              {isSaving ? "Saving…" : "Save as Draft"}
+            </Button>
+          )}
+          <Button onClick={handleNext}>
+            Next
+            <ArrowRight />
+          </Button>
+        </div>
       </div>
     </div>
   );
