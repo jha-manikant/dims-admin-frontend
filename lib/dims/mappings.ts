@@ -2,9 +2,10 @@ import type { DropdownRef } from "./types";
 
 // ─── Domain model ────────────────────────────────────────────────────────────
 // A "data-point mapping" is a per-docket, named definition of the pages and data
-// points that a Data Transfer Template maps its uploaded files onto. It is owned
-// by the cross-route mappings store (contexts/DataPointMappingsContext) and
-// consumed by both the Map Data Points page and Data Transfer Template Step 3.
+// points that a Data Transfer Template maps its uploaded files onto. It is
+// persisted via the backend API (lib/api/dataPointMappings.ts + the react-query
+// hooks in lib/dims/useDataPointMappingsApi.ts) and consumed by both the Map Data
+// Points page and Data Transfer Template Steps 3 & 4.
 
 export interface MappingDataPoint {
   id: string;
@@ -38,9 +39,43 @@ export interface DataPointMappingEntity {
   createdBy: string;
 }
 
+/** Summary row for the Map Data Points list table (no nested pages tree). */
+export interface DataPointMappingSummary {
+  id: string;
+  mappingName: string;
+  docketType: string;
+  docketName: string;
+  pageCount: number;
+  dataPointCount: number;
+  /** ISO timestamp. */
+  createdOn: string;
+  createdBy: string;
+}
+
+/** Create/update request body — the mapping minus server-owned ids/audit fields. */
+export interface MappingBody {
+  mappingName: string;
+  docketType: string;
+  docketName?: string;
+  pages: MappingPageBody[];
+}
+
+export interface MappingPageBody {
+  pageName: string;
+  dataPoints: MappingDataPointBody[];
+}
+
+export interface MappingDataPointBody {
+  legibleName: string;
+  dbColumnName: string;
+  mandatory: boolean;
+  isDropdown: boolean;
+  dropdown?: DropdownRef;
+}
+
 /** What the Add/Edit Mapping drawer's single react-hook-form instance holds. */
 export interface MappingFormValues {
-  /** Carried through on edit so `toEntity` can preserve the record's identity. */
+  /** The record id when editing (the drawer tracks identity via its `mappingId` prop). */
   id?: string;
   mappingName: string;
   docketType: string;
@@ -136,25 +171,18 @@ export function toFormValues(entity: DataPointMappingEntity): MappingFormValues 
 }
 
 /**
- * Builds the persisted entity from form values. On edit (`existing`) the id,
- * createdOn and createdBy are preserved. Strips `dropdown` from any data point
- * that is not a dropdown so stale references never persist.
+ * Builds the API create/update body from form values — trims text and strips
+ * `dropdown` from non-dropdown data points. Omits ids/audit fields (the server
+ * assigns ids and owns `createdBy`/timestamps).
  */
-export function toEntity(
-  values: MappingFormValues,
-  createdBy: string,
-  existing?: DataPointMappingEntity
-): DataPointMappingEntity {
+export function toMappingBody(values: MappingFormValues): MappingBody {
   return {
-    id: values.id ?? existing?.id ?? crypto.randomUUID(),
     mappingName: values.mappingName.trim(),
     docketType: values.docketType,
-    docketName: values.docketName,
+    docketName: values.docketName || undefined,
     pages: values.pages.map((page) => ({
-      id: page.id,
       pageName: page.pageName.trim(),
       dataPoints: page.dataPoints.map((dp) => ({
-        id: dp.id,
         legibleName: dp.legibleName.trim(),
         dbColumnName: dp.dbColumnName.trim(),
         mandatory: dp.mandatory,
@@ -162,8 +190,6 @@ export function toEntity(
         dropdown: dp.isDropdown ? dp.dropdown : undefined,
       })),
     })),
-    createdOn: existing?.createdOn ?? new Date().toISOString(),
-    createdBy: existing?.createdBy ?? createdBy,
   };
 }
 
@@ -181,67 +207,3 @@ export function validateMappingArrays(values: MappingFormValues): string | null 
   }
   return null;
 }
-
-// ─── Dummy seed ──────────────────────────────────────────────────────────────
-// Stable string ids (not random) so the seed is deterministic across SSR/hydrate.
-// Includes a "Misdemeanor Probation" mapping so Data Transfer Template Step 3
-// has something to render out of the box, with a couple of dropdown data points.
-
-export const mappingsDummyData: DataPointMappingEntity[] = [
-  {
-    id: "seed-mapping-1",
-    mappingName: "Participant Import Mapping",
-    docketType: "Misdemeanor Probation",
-    docketName: "Misdemeanor Probation",
-    createdOn: "2026-06-20T10:15:00",
-    createdBy: "Bhavika Negi",
-    pages: [
-      {
-        id: "seed-page-1",
-        pageName: "Participant Profile",
-        dataPoints: [
-          { id: "seed-dp-1", legibleName: "First Name", dbColumnName: "first_name", mandatory: true, isDropdown: false },
-          { id: "seed-dp-2", legibleName: "Last Name", dbColumnName: "last_name", mandatory: true, isDropdown: false },
-          { id: "seed-dp-3", legibleName: "Date of Birth", dbColumnName: "dob", mandatory: true, isDropdown: false },
-          {
-            id: "seed-dp-4",
-            legibleName: "Gender",
-            dbColumnName: "gender",
-            mandatory: false,
-            isDropdown: true,
-            dropdown: {
-              dropdownId: "ddf_participant_gender",
-              moduleId: "participant",
-              moduleName: "Participant",
-              dropdownKey: "gender",
-              label: "Gender",
-              capturedAt: "2026-06-20T10:15:00.000Z",
-            },
-          },
-        ],
-      },
-      {
-        id: "seed-page-2",
-        pageName: "Supervision Details",
-        dataPoints: [
-          { id: "seed-dp-5", legibleName: "Case Number", dbColumnName: "case_number", mandatory: true, isDropdown: false },
-          {
-            id: "seed-dp-6",
-            legibleName: "Supervision Status",
-            dbColumnName: "supervision_status",
-            mandatory: false,
-            isDropdown: true,
-            dropdown: {
-              dropdownId: "ddf_probation_status",
-              moduleId: "probation",
-              moduleName: "Probation",
-              dropdownKey: "status",
-              label: "Supervision Status",
-              capturedAt: "2026-06-20T10:15:00.000Z",
-            },
-          },
-        ],
-      },
-    ],
-  },
-];

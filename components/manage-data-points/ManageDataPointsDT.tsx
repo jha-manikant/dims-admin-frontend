@@ -6,21 +6,31 @@ import {
   createManageDataPointsColumns,
   MappingRowAction,
 } from "@/components/manage-data-points/manageDataPointsUtils";
-import { DataPointMappingEntity } from "@/lib/dims/mappings";
+import { Button } from "@/components/ui/button";
+import { DataPointMappingSummary } from "@/lib/dims/mappings";
 import { useState } from "react";
 
 interface ManageDataPointsDTProps {
-  mappings: DataPointMappingEntity[];
-  onView: (row: DataPointMappingEntity) => void;
-  onEdit: (row: DataPointMappingEntity) => void;
+  mappings: DataPointMappingSummary[];
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
+  onView: (row: DataPointMappingSummary) => void;
+  onEdit: (row: DataPointMappingSummary) => void;
   onDelete: (id: string) => void;
+  /** Whether the current user can edit/delete (drives the row actions). */
+  canManage: boolean;
 }
 
 function ManageDataPointsDT({
   mappings,
+  isLoading,
+  isError,
+  onRetry,
   onView,
   onEdit,
   onDelete,
+  canManage,
 }: ManageDataPointsDTProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
@@ -29,7 +39,7 @@ function ManageDataPointsDT({
     null
   );
   const [pendingDelete, setPendingDelete] =
-    useState<DataPointMappingEntity | null>(null);
+    useState<DataPointMappingSummary | null>(null);
 
   const handleSort = (columnKey: string, direction: "asc" | "desc" | null) => {
     setSortColumn(columnKey);
@@ -38,7 +48,7 @@ function ManageDataPointsDT({
 
   const handleRowAction = (
     action: MappingRowAction,
-    row: DataPointMappingEntity
+    row: DataPointMappingSummary
   ) => {
     if (action === "view") onView(row);
     else if (action === "edit") onEdit(row);
@@ -50,15 +60,35 @@ function ManageDataPointsDT({
     onDelete(pendingDelete.id);
   };
 
+  if (isError) {
+    return (
+      <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-6 text-sm text-red-700">
+        <p className="font-medium">Couldn’t load mappings.</p>
+        <p className="mt-0.5 text-xs text-red-600">
+          Something went wrong fetching the mapping list. Please try again.
+        </p>
+        <Button variant="outline" className="mt-3" onClick={onRetry}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <>
       <DataTable
         title="Mapping List"
         selectedItemName="Mapping"
-        columns={createManageDataPointsColumns(handleRowAction)}
+        columns={createManageDataPointsColumns(handleRowAction, {
+          canView: true,
+          canEdit: canManage,
+          canDelete: canManage,
+        })}
         data={mappings as unknown as Record<string, unknown>[]}
         showActions={false}
         showCheckbox={false}
+        isLoading={isLoading}
+        emptyMessage="No mappings yet. Click “Add a Mapping” to create one."
         onSort={handleSort}
         sortColumn={sortColumn}
         sortDirection={sortDirection}

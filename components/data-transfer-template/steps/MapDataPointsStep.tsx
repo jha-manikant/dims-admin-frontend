@@ -15,7 +15,7 @@ import {
   getUnmappedMandatory,
   mappingsToSections,
 } from "@/components/data-transfer-template/steps/mapDataPointsUtils";
-import { useDataPointMappings } from "@/contexts/DataPointMappingsContext";
+import { useDocketMappings } from "@/lib/dims/useDataPointMappingsApi";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -41,11 +41,12 @@ export default function MapDataPointsStep({
 
   // Step 3 is driven by the data-point mappings saved for the selected docket
   // (see the Map Data Points page). No mapping for the docket → empty state.
-  const { getMappingsForDocket } = useDataPointMappings();
-  const docketMappings = useMemo(
-    () => getMappingsForDocket(docketType),
-    [getMappingsForDocket, docketType]
-  );
+  const {
+    mappings: docketMappings,
+    isLoading: mappingsLoading,
+    isError: mappingsError,
+    refetch: refetchMappings,
+  } = useDocketMappings(docketType);
 
   // Which mapping drives this step. `selectedMappingId` reflects only an explicit
   // user choice; `activeMapping` falls back to the first mapping, so a stale id
@@ -153,14 +154,30 @@ export default function MapDataPointsStep({
           <Button
             variant="outline"
             onClick={handleDownloadDictionary}
-            disabled={sections.length === 0}
+            disabled={sections.length === 0 || mappingsLoading}
           >
             <Download />
             Download Data Dictionary
           </Button>
         }
       >
-        {docketMappings.length === 0 ? (
+        {mappingsLoading ? (
+          <div className="flex h-40 items-center justify-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-dims-primary border-t-transparent" />
+          </div>
+        ) : mappingsError ? (
+          <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-6 text-center text-sm text-red-700">
+            <p className="font-medium">Couldn’t load mappings for this docket.</p>
+            <p className="mt-0.5 text-xs text-red-600">Please try again.</p>
+            <Button
+              variant="outline"
+              className="mt-3"
+              onClick={() => refetchMappings()}
+            >
+              Retry
+            </Button>
+          </div>
+        ) : docketMappings.length === 0 ? (
           <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center text-sm text-gray-500">
             No data-point mapping is defined for this docket yet. Create one on the{" "}
             <span className="font-medium text-dims-text-dark">

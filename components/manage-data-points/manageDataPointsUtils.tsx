@@ -6,7 +6,7 @@ import {
 import IconButton from "@/components/common/IconButton";
 import { StepperStep } from "@/components/common/Stepper";
 import { formatTemplateDate } from "@/components/data-transfer-template/dataTransferTemplateUtils";
-import { DataPointMappingEntity } from "@/lib/dims/mappings";
+import { DataPointMappingSummary } from "@/lib/dims/mappings";
 import { Eye, MoreVertical, Pencil, Trash2 } from "lucide-react";
 
 // ─── Wizard steps ────────────────────────────────────────────────────────────
@@ -26,15 +26,10 @@ export interface MappingColumnPerms {
   canDelete?: boolean;
 }
 
-/** Total data points across all pages of a mapping. */
-export function countDataPoints(mapping: DataPointMappingEntity): number {
-  return mapping.pages.reduce((sum, p) => sum + p.dataPoints.length, 0);
-}
-
 // ─── Columns ─────────────────────────────────────────────────────────────────
 
 export const createManageDataPointsColumns = (
-  onAction: (action: MappingRowAction, row: DataPointMappingEntity) => void,
+  onAction: (action: MappingRowAction, row: DataPointMappingSummary) => void,
   perms: MappingColumnPerms = {}
 ): Column<Record<string, unknown>>[] => {
   const { canView = true, canEdit = true, canDelete = true } = perms;
@@ -58,7 +53,7 @@ export const createManageDataPointsColumns = (
       : []),
   ];
 
-  const columns: Column<DataPointMappingEntity>[] = [
+  const columns: Column<DataPointMappingSummary>[] = [
     {
       key: "mappingName",
       header: "Mapping Name",
@@ -80,10 +75,10 @@ export const createManageDataPointsColumns = (
       searchable: false,
       minWidth: "140px",
       render: (_value, row) => {
-        const n = row.pages.length;
-        const dp = countDataPoints(row);
+        const n = row.pageCount;
+        const dp = row.dataPointCount;
         return (
-          <span title={row.pages.map((p) => p.pageName).join(", ")}>
+          <span>
             {n} page{n === 1 ? "" : "s"} · {dp} data point{dp === 1 ? "" : "s"}
           </span>
         );
@@ -130,7 +125,7 @@ export const createManageDataPointsColumns = (
               />
             ),
           },
-        ] as Column<DataPointMappingEntity>[])
+        ] as Column<DataPointMappingSummary>[])
       : []),
   ];
 

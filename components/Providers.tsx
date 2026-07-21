@@ -1,7 +1,6 @@
 "use client";
 
 import { AuthProvider } from "@/contexts/AuthContext";
-import { DataPointMappingsProvider } from "@/contexts/DataPointMappingsContext";
 import { ToastProvider } from "@/components/common/toast/ToastProvider";
 import AppShell from "@/components/layout-main/AppShell";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -25,9 +24,7 @@ export default function Providers({
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <AuthProvider>
-          <DataPointMappingsProvider>
-            <AppShell>{children}</AppShell>
-          </DataPointMappingsProvider>
+          <AppShell>{children}</AppShell>
         </AuthProvider>
       </ToastProvider>
     </QueryClientProvider>

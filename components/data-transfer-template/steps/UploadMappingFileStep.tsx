@@ -18,8 +18,8 @@ import {
   MappingFileMeta,
   ValueMappingRow,
 } from "@/components/data-transfer-template/steps/uploadMappingFileUtils";
-import { useDataPointMappings } from "@/contexts/DataPointMappingsContext";
 import { getDocketDropdownFields } from "@/lib/dims/mappings";
+import { useDocketMappings } from "@/lib/dims/useDataPointMappingsApi";
 import {
   useDropdownDefinitions,
   useDropdownValuesByIds,
@@ -68,7 +68,8 @@ export default function UploadMappingFileStep({
   onSave,
 }: UploadMappingFileStepProps) {
   const { toast, toastError, toastSuccess } = useToast();
-  const { getMappingsForDocket } = useDataPointMappings();
+  const { mappings: docketMappings, isLoading: mappingsLoading } =
+    useDocketMappings(docketType);
 
   const replaceInputRef = useRef<HTMLInputElement>(null);
   const replaceTargetId = useRef<string | null>(null);
@@ -79,8 +80,8 @@ export default function UploadMappingFileStep({
   // The dropdown fields mapped for this docket in the Map Data Points flow, and
   // their values (prefetched — a per-row hook can't run inside a table cell).
   const dropdownFields = useMemo(
-    () => getDocketDropdownFields(getMappingsForDocket(docketType)),
-    [getMappingsForDocket, docketType]
+    () => getDocketDropdownFields(docketMappings),
+    [docketMappings]
   );
   // Full DIMS dropdown catalog — options for the per-row DIMS Field picker.
   const { data: dropdownDefinitions = [] } = useDropdownDefinitions();
@@ -390,14 +391,21 @@ export default function UploadMappingFileStep({
                 </div>
               </div>
 
-              {dropdownFields.length === 0 && (
-                <p className="mt-3 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-gray-500">
-                  No dropdown fields are configured for this docket in{" "}
-                  <span className="font-medium text-dims-text-dark">
-                    Map Data Points
-                  </span>
-                  , so pick a DIMS field per row below to map its values.
+              {mappingsLoading ? (
+                <p className="mt-3 flex items-center gap-2 text-sm text-gray-500">
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-dims-primary border-t-transparent" />
+                  Loading DIMS fields…
                 </p>
+              ) : (
+                dropdownFields.length === 0 && (
+                  <p className="mt-3 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-gray-500">
+                    No dropdown fields are configured for this docket in{" "}
+                    <span className="font-medium text-dims-text-dark">
+                      Map Data Points
+                    </span>
+                    , so pick a DIMS field per row below to map its values.
+                  </p>
+                )
               )}
 
               <div className="mt-3">

@@ -49,6 +49,7 @@ export const sidebarMainMenuItems: Array<ISidebarMainMenuItem> = [
     label: "Map Data Points",
     icon: Waypoints,
     href: "/manage-data-points",
+    requiredPermission: PERMISSIONS.DataPointMappingsView,
   },
   {
     id: 1,

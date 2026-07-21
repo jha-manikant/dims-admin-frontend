@@ -102,6 +102,10 @@ export const PERMISSIONS = {
 
   // ─── Analytics: Sessions  (app/analytics-sessions — read-only) ────────────
   AnalyticsSessionsView: "AnalyticsSessions.View",
+
+  // ─── Map Data Points  (app/manage-data-points) ───────────────────────────
+  DataPointMappingsView: "DataPointMappings.View",
+  DataPointMappingsManage: "DataPointMappings.Manage",
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
