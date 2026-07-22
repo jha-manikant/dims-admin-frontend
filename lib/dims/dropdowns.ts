@@ -20,7 +20,7 @@ import type { DropdownDefinition, DropdownValueSet } from "./types";
  *   GET /dropdowns?module=&q=            → DropdownDefinition[] (no values)
  *   GET /dropdowns/{dropdownId}/values   → DropdownValueSet
  *
- * Mirrors {@link ../api/surveyManagement} — its own base URL, no admin cookie /
+ * Mirrors {@link ../api/caseManagement} — its own base URL, no admin cookie /
  * 401-redirect, and tolerant JSON normalization for an external service.
  */
 

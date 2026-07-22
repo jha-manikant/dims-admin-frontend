@@ -22,6 +22,7 @@ import { useHasPermission } from "@/contexts/AuthContext";
 import {
   getUnmappedDataPoints,
   isDuplicateNameError,
+  isEntityValidationError,
   type TemplateStatus,
 } from "@/lib/api/dataTransferTemplates";
 import { PERMISSIONS } from "@/lib/auth/permissions";
@@ -159,6 +160,20 @@ export default function TemplateWizard({
       return;
     }
 
+    // Entity is mandatory server-side. Step 1's required rule normally prevents
+    // this (the stepper isn't clickable, so Steps 2-4 are only reachable through
+    // it), but a template saved before Entity existed hydrates with none — catch
+    // it here rather than round-tripping to a guaranteed 400.
+    if (!body.entityId.trim()) {
+      toast({
+        variant: "destructive",
+        title: "Entity is required",
+        description: "Select an entity in Step 1 before saving.",
+      });
+      goToStep(1);
+      return;
+    }
+
     const limitError = getPayloadLimitError(body);
     if (limitError) {
       toast({
@@ -176,6 +191,17 @@ export default function TemplateWizard({
           title: "Name already in use",
           description: `A template named "${body.templateName}" already exists for this docket. Rename it in Step 1.`,
         });
+        return;
+      }
+      // The server blamed the entity — its raw Zod text ("String must contain at
+      // least 1 character(s)") means nothing to a user, so say it plainly.
+      if (isEntityValidationError(error)) {
+        toast({
+          variant: "destructive",
+          title: "Entity is required",
+          description: "Select an entity in Step 1 before saving.",
+        });
+        goToStep(1);
         return;
       }
       // Saving as final with unmapped mandatory data points — name them and
@@ -296,6 +322,11 @@ export default function TemplateWizard({
               <TemplateDetailsStep
                 onNext={handleStep1Next}
                 defaultValues={templateDetails}
+                // Saved before Entity existed — the API returns null and the
+                // client maps it to "". Explain the blank required field.
+                showMissingEntityNotice={
+                  mode === "edit" && !!templateDetails && !templateDetails.entityId
+                }
               />
             )}
             {currentStep === 2 && (

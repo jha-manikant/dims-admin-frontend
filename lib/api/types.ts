@@ -134,10 +134,16 @@ export interface GlobalEntity {
   name: string;
 }
 
-/** A Program (a.k.a. Docket) belonging to a Global Entity. */
-export interface SurveyProgram {
+/**
+ * A Docket from `GET /InitialScreening/GetDockets`. The API returns a numeric
+ * `id`; it is normalized to a string so it can be used directly as a form value
+ * and stored as `docketType`.
+ */
+export interface Docket {
   id: string;
   name: string;
+  /** "Court" or "Module". */
+  type: string;
 }
 
 // ─── Error envelope ──────────────────────────────────────────────────────────

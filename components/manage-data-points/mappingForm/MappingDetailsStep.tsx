@@ -1,8 +1,11 @@
 "use client";
 
 import FormInput from "@/components/common/form/FormInput";
-import FormSelect from "@/components/common/form/FormSelect";
-import { DOCKET_OPTIONS, resolveDocketName } from "@/lib/dims/dockets";
+import FormComboBox from "@/components/common/form/FormComboBox";
+import {
+  useDocketSelect,
+  withSelectedFallback,
+} from "@/lib/dims/useCaseManagementLookups";
 import { MappingFormValues } from "@/lib/dims/mappings";
 import { Controller, useFormContext } from "react-hook-form";
 
@@ -17,8 +20,17 @@ export default function MappingDetailsStep({
   const {
     control,
     setValue,
+    watch,
     formState: { errors },
   } = useFormContext<MappingFormValues>();
+
+  const docket = useDocketSelect();
+  // Keep an already-saved docket visible even if it isn't in the live list.
+  const docketOptions = withSelectedFallback(
+    docket.options,
+    watch("docketType"),
+    watch("docketName")
+  );
 
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -43,18 +55,28 @@ export default function MappingDetailsStep({
         name="docketType"
         rules={{ required: "Docket is required" }}
         render={({ field }) => (
-          <FormSelect
+          // Searchable: the docket list is long (30+ courts and modules).
+          <FormComboBox
             label="Docket"
             required
             value={field.value}
             onValueChange={(value) => {
               field.onChange(value);
-              setValue("docketName", resolveDocketName(value));
+              // `docketType` stores the docket id; keep its name alongside for
+              // display in the Mapping List.
+              setValue(
+                "docketName",
+                docketOptions.find((o) => o.value === value)?.label ?? ""
+              );
             }}
-            options={DOCKET_OPTIONS}
-            placeholder="Select docket"
-            disabled={disabled}
-            error={errors.docketType?.message}
+            options={docketOptions}
+            placeholder={docket.placeholder}
+            searchPlaceholder="Search dockets…"
+            emptyMessage="No dockets match your search"
+            // In view mode the field is always disabled; otherwise it's only
+            // disabled while the docket list is unavailable.
+            disabled={disabled || docket.disabled}
+            error={errors.docketType?.message ?? (disabled ? undefined : docket.error)}
           />
         )}
       />

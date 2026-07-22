@@ -71,6 +71,12 @@ export function toTemplateBody(
 
   return {
     templateName: templateDetails.templateName.trim(),
+    // Entity is mandatory; the Step-1 form enforces it before submit. Trimmed
+    // because the server rejects a whitespace-only id. `entityName` must be
+    // omitted rather than sent as "" — an empty string fails validation, and the
+    // server defaults the name from the id.
+    entityId: templateDetails.entityId.trim(),
+    entityName: templateDetails.entityName.trim() || undefined,
     docketType: templateDetails.docketType,
     docketName: templateDetails.docketName || undefined,
     // The mapping that actually drove Step 3 wins: `activeMapping` already
@@ -181,6 +187,10 @@ export function fromTemplateDetail(
   return {
     templateDetails: {
       templateName: detail.templateName,
+      // Persisted by the backend. Still "" for templates saved before Entity
+      // existed (the API returns null and the client maps it to "").
+      entityId: detail.entityId,
+      entityName: detail.entityName,
       docketType: detail.docketType,
       docketName: detail.docketName,
     },

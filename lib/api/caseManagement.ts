@@ -1,8 +1,8 @@
 import { ApiError } from "./client";
-import type { ApiErrorBody, GlobalEntity, SurveyProgram } from "./types";
+import type { ApiErrorBody, Docket, GlobalEntity } from "./types";
 
 /**
- * Client for the Case Management "Survey Management" API.
+ * Client for the DIMS Case Management API.
  *
  * This is a **separate external service** from the admin backend that `client.ts`
  * talks to, so it gets its own thin client rather than reusing `apiGet`:
@@ -12,11 +12,14 @@ import type { ApiErrorBody, GlobalEntity, SurveyProgram } from "./types";
  *   - Its responses are raw JSON arrays, not the admin's `{ success, ... }`
  *     envelope, so field mapping is normalized on the way in.
  * The shared {@link ApiError} type is reused so callers handle errors uniformly.
+ *
+ * The base stops at `/api/v1`; each method supplies its own controller path
+ * (`/SurveyManagement/...`, `/InitialScreening/...`).
  */
 
 const BASE_URL =
-  process.env.NEXT_PUBLIC_SURVEY_API_BASE_URL ??
-  "https://dims-casemanagement.datagainservices.com/api/v1/SurveyManagement";
+  process.env.NEXT_PUBLIC_DIMS_CASE_API_BASE_URL ??
+  "https://test-dims-casemanagement.datagainservices.com/api/v1";
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
@@ -96,35 +99,36 @@ function normalizeGlobalEntity(rec: Record<string, unknown>): GlobalEntity {
   };
 }
 
-function normalizeProgram(rec: Record<string, unknown>): SurveyProgram {
+/** Dockets come back as `{ id: number, name, type: "Court" | "Module" }`. */
+function normalizeDocket(rec: Record<string, unknown>): Docket {
   return {
-    id: pickString(rec, "programId", "programID", "ProgramId"),
-    name: pickString(rec, "programName", "ProgramName"),
+    id: pickString(rec, "id", "docketId", "docketID", "Id"),
+    name: pickString(rec, "name", "docketName", "DocketName", "Name"),
+    type: pickString(rec, "type", "Type"),
   };
 }
 
 // ─── Endpoints ─────────────────────────────────────────────────────────────
 
-/** `GET /GetGlobalEntityList` — all supported Global Entities. */
+/** `GET /SurveyManagement/GetGlobalEntityList` — all supported Global Entities. */
 export async function getGlobalEntityList(
   signal?: AbortSignal
 ): Promise<GlobalEntity[]> {
-  const payload = await surveyGet<unknown>("/GetGlobalEntityList", { signal });
+  const payload = await surveyGet<unknown>(
+    "/SurveyManagement/GetGlobalEntityList",
+    { signal }
+  );
   return extractArray(payload)
     .map(normalizeGlobalEntity)
     .filter((entity) => entity.id !== "");
 }
 
-/** `GET /GetProgramListByGlobalEntityID` — programs (dockets) for one entity. */
-export async function getProgramListByGlobalEntity(
-  globalEntityId: string,
-  signal?: AbortSignal
-): Promise<SurveyProgram[]> {
-  const payload = await surveyGet<unknown>("/GetProgramListByGlobalEntityID", {
-    query: { GlobalEntityID: globalEntityId },
+/** `GET /InitialScreening/GetDockets` — every docket (Courts and Modules). */
+export async function getDockets(signal?: AbortSignal): Promise<Docket[]> {
+  const payload = await surveyGet<unknown>("/InitialScreening/GetDockets", {
     signal,
   });
   return extractArray(payload)
-    .map(normalizeProgram)
-    .filter((program) => program.id !== "");
+    .map(normalizeDocket)
+    .filter((docket) => docket.id !== "" && docket.name !== "");
 }

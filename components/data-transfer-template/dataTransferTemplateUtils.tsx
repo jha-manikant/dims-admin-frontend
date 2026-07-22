@@ -16,7 +16,14 @@ export type DataTransferTemplate = DataTransferTemplateSummary;
 
 export interface TemplateDetailsFormValues {
   templateName: string;
-  /** Docket (program) id. Static for now; a docket API will source these. */
+  /**
+   * Global Entity id, from the Case Management `GetGlobalEntityList` API.
+   * Required — the backend rejects a create/update without it.
+   */
+  entityId: string;
+  /** Entity display name, resolved on select. */
+  entityName: string;
+  /** Docket id, from the Case Management `GetDockets` API. */
   docketType: string;
   /** Docket display name, resolved on select for the Template List. */
   docketName: string;
@@ -49,9 +56,6 @@ export const TEMPLATE_WIZARD_STEPS: StepperStep[] = [
   { label: "Map Data Points" },
   { label: "Upload Mapping File" },
 ];
-
-// Docket Type options are a static list for now (see `steps/TemplateDetailsStep`)
-// and will be sourced from a docket API once it's available.
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 

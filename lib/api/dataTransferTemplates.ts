@@ -50,6 +50,13 @@ export interface ValueMappingInput {
 
 export interface TemplateBody {
   templateName: string;
+  /**
+   * Global Entity from the Case Management API. Required — the backend rejects
+   * a create/update without it (400 VALIDATION_ERROR). `entityName` mirrors
+   * `docketName`: an optional display snapshot the backend defaults from the id.
+   */
+  entityId: string;
+  entityName?: string;
   docketType: string;
   docketName?: string;
   dataPointMappingId?: string | null;
@@ -70,6 +77,8 @@ interface ApiCreatedBy {
 interface ApiTemplateListItem {
   id: string;
   templateName: string;
+  entityId?: string | null;
+  entityName?: string | null;
   docketType: string;
   docketName: string;
   status: TemplateStatus;
@@ -119,6 +128,8 @@ interface ApiValueMappingRow {
 interface ApiTemplateDetail {
   id: string;
   templateName: string;
+  entityId?: string | null;
+  entityName?: string | null;
   docketType: string;
   docketName: string;
   dataPointMappingId: string | null;
@@ -140,6 +151,8 @@ interface ApiTemplateDetail {
 export interface DataTransferTemplateSummary {
   id: string;
   templateName: string;
+  entityId: string;
+  entityName: string;
   docketType: string;
   docketName: string;
   status: TemplateStatus;
@@ -153,6 +166,8 @@ export interface DataTransferTemplateSummary {
 export interface DataTransferTemplateDetail {
   id: string;
   templateName: string;
+  entityId: string;
+  entityName: string;
   docketType: string;
   docketName: string;
   dataPointMappingId: string | null;
@@ -173,6 +188,8 @@ export type TemplateValueMappingRow = ApiValueMappingRow;
 const mapListItem = (t: ApiTemplateListItem): DataTransferTemplateSummary => ({
   id: t.id,
   templateName: t.templateName,
+  entityId: t.entityId ?? "",
+  entityName: t.entityName ?? "",
   docketType: t.docketType,
   docketName: t.docketName,
   status: t.status,
@@ -185,6 +202,8 @@ const mapListItem = (t: ApiTemplateListItem): DataTransferTemplateSummary => ({
 const mapDetail = (t: ApiTemplateDetail): DataTransferTemplateDetail => ({
   id: t.id,
   templateName: t.templateName,
+  entityId: t.entityId ?? "",
+  entityName: t.entityName ?? "",
   docketType: t.docketType,
   docketName: t.docketName,
   dataPointMappingId: t.dataPointMappingId,
@@ -283,4 +302,18 @@ export function getUnmappedDataPoints(error: unknown): UnmappedDataPoint[] {
 /** True when the save failed because the template name is taken in this docket. */
 export function isDuplicateNameError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 409;
+}
+
+/**
+ * True when a 400 blames `entityId`/`entityName`. The raw Zod text ("String must
+ * contain at least 1 character(s)") is meaningless to a user, so callers swap in
+ * their own message and send them back to Step 1.
+ */
+export function isEntityValidationError(error: unknown): boolean {
+  if (!(error instanceof ApiError) || error.code !== "VALIDATION_ERROR") {
+    return false;
+  }
+  return error.issues.some((issue) =>
+    /^entity(Id|Name)$/.test((issue.path ?? "").trim())
+  );
 }
